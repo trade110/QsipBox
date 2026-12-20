@@ -1,4 +1,4 @@
-# Qsip 0.8.0 • Android ARM64
+# Qsip 0.9.0 • Android ARM64
 
 در «دربارهٔ Qsip» با لمس شمارهٔ تماس، شماره‌گیر سیستم باز می‌شود. آغاز تماس با کاربر است. این بسته سورس است و روی گوشی آزمایش نشده است.
 نسخه آزمایشی با شناسه ir.qsip.mobile5.plus برای نصب در کنار نسخه قبلی. رابط محلی WebView و هسته PJSIP است. از WebView به‌روز استفاده کنید. برای آزمایش به حساب داخلی غیرمدیریتی نیاز دارید. فوروارد پنل وب به لپ‌تاپ به تنهایی مسیر سیگنال و صدای گوشی را تأمین نمی‌کند.
@@ -62,3 +62,5 @@ bash package.sh
 
 For later edits use bash rebuild.sh under android with the same WORK. The key is local and disposable. Reinstalling a build signed with another key requires removing the previous lab app.
 
+
+[راهنمای اتصال به باکس](../DIRECT-0.8.fa.md)

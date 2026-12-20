@@ -73,6 +73,7 @@ header{gap:5px}#language{font:600 13px system-ui;direction:ltr;min-height:38px;h
 const dict=["Внутренние номера", "Станция", "Имя", "Номер", "Уникальные номера из 1–8 цифр без нуля в начале.", "Сменить оба пароля", "Удалить номер", "Сканировать QR", "Код содержит пароли. Только для владельца. Действует до смены паролей.", "Ввести вручную", "Закрыть", "Неверный код или другое приложение.", "Проверьте доступ к камере.", "Выберите пустой аккаунт без блокировки.", "Настроить SIP без шифрования? Только частная сеть Wi-Fi", "Сканируйте код на основном телефоне", "Подключено", "Ожидание", "Добавить номер", "Номера Wi-Fi", "Разрешить исходящие для гостей", "Вызов", "Только внутренние без оператора", "На главной нажмите QR рядом с номером.", "Введите верный номер.", "1–8 цифр • ↻ смена ключей • × удалить"]
 let cameraFeed=null,scanGeneration=0
 function closePair(){
+ if(typeof stopGreeting==="function")stopGreeting(false)
  ++scanGeneration
  if(cameraFeed)cameraFeed.getTracks().forEach(t=>t.stop())
  cameraFeed=null
@@ -273,7 +274,7 @@ function refresh(){
  txt('last',live&&v[6]&&v[6]!==200?'Код последнего звонка  '+v[6]:'')
  $('settings').disabled=run;txt('lock',run?'Перед изменением остановите АТС.':'Выберите активную сеть.');txt('apply',run?'Остановить и изменить':'Применить и запустить');show('forget',!run&&c.save)
  txt('hint',!live?'Сначала запустите АТС.':ok?'Введите полный номер с нулём в начале.':'Введите подключённый номер.');$('call').disabled=!live||!!state.remote;txt('call',dict[21]+' · '+(c.directory||book)[0].number)
- show('joinShortcut',!run&&!me)
+ show('joinShortcut',false);showStats(v)
  if(state.boxOnly||state.remote||me&&me!=='200'){
   $('call').disabled=!users.length;txt('call',ui[16]+' · '+extLabel(me));txt('hint',ui[24]+'  '+users.map(extLabel).join(' • '));show('which',false)
  }
@@ -333,10 +334,10 @@ function pollRoom(){
   me=r.id||'';users=online.split(',').filter(id=>id&&id!==me)
   if(session&&!users.includes(session.peer))endVideo(false)
   txt('badge',me?extLabel(me):(c.directory||book)[0].number)
-  show('pair',!!online&&me==='200'&&!users.length);show('guest',!state.running&&!online);show('leave',!!me&&me!=='200')
+  show('pair',!!online&&me==='200'&&!users.length);show('guest',false);show('leave',!!me&&me!=='200')
   txt('roomState',r.issue||(online?(users.length?'На связи с АТС · '+users.length+' других на связи':'Ждём остальных'):state.running?'Включите номера Wi-Fi.':me?'Подключение…':'Чат и видео в частной Wi-Fi сети'))
 
-  if(!online&&!r.issue&&!state.running&&!me)txt('roomState',ui[27])
+  if(!online&&!r.issue&&!state.running&&!me)txt('roomState',centerText[14])
   let sel=$('peer'),current=sel.value;sel.innerHTML=''
   for(let id of users)sel.add(new Option(id,id));if(users.includes(current))sel.value=current
   show('social',users.length>0);draw()

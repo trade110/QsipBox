@@ -96,6 +96,24 @@ public class Home extends Activity{
   });
  }
  public class Interface {
+  @JavascriptInterface public int greetingSeconds(){
+   return (int)(new File(getFilesDir(),"ivr.wav").length()+15955)/16000;
+  }
+  @JavascriptInterface public boolean greeting(String samples){
+   if(Router.current!=null||samples==null||samples.length()>650000)return false;
+   try{
+    byte[] data=Base64.decode(samples,Base64.NO_WRAP);
+    if(data.length<16000||data.length>480000||data.length%2!=0)return false;
+    java.nio.ByteBuffer header=java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+    header.putInt(0x46464952).putInt(data.length+36).putInt(0x45564157).putInt(0x20746d66).putInt(16);
+    header.putShort((short)1).putShort((short)1).putInt(8000).putInt(16000).putShort((short)2).putShort((short)16);
+    header.putInt(0x61746164).putInt(data.length);
+    File tmp=new File(getFilesDir(),"ivr.new");
+    try(FileOutputStream out=new FileOutputStream(tmp)){out.write(header.array());out.write(data);}
+    return tmp.renameTo(new File(getFilesDir(),"ivr.wav"));
+   }catch(Exception ex){return false;}
+  }
+
   @JavascriptInterface public String directAddress(){
    try{
     android.net.ConnectivityManager cm=getSystemService(android.net.ConnectivityManager.class);
@@ -194,7 +212,7 @@ public class Home extends Activity{
   }
   @JavascriptInterface public void command(String msg){
    if(msg.equals("stop")){runOnUiThread(()->stopService(new Intent(Home.this,Router.class)));return;}
-   if(msg.equals("forget")){prefs.edit().clear().apply();getSharedPreferences("invites",0).edit().clear().apply();return;}
+   if(msg.equals("forget")){new File(getFilesDir(),"ivr.wav").delete();prefs.edit().clear().apply();getSharedPreferences("invites",0).edit().clear().apply();return;}
    Router r=Router.current;if(r!=null)r.command(msg);
   }
   @JavascriptInterface public void start(String data){leave();

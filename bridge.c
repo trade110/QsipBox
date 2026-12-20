@@ -39,3 +39,11 @@ JNIEXPORT jint JNICALL F(codecs)(JNIEnv*e,jobject self,jstring order){
  (*e)->ReleaseStringUTFChars(e,order,value);
  return result;
 }
+JNIEXPORT jint JNICALL F(center)(JNIEnv *e,jobject self,jint mode,jstring number,jint agents,jint timeout,jboolean trunks,jstring path,jint length){
+ const char *n=(*e)->GetStringUTFChars(e,number,NULL);
+ const char *p=(*e)->GetStringUTFChars(e,path,NULL);
+ int result=n&&p?pb_center(mode,n,agents,timeout,trunks,p,length):-1;
+ if(n)(*e)->ReleaseStringUTFChars(e,number,n);
+ if(p)(*e)->ReleaseStringUTFChars(e,path,p);
+ return result;
+}

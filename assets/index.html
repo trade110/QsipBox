@@ -73,6 +73,7 @@ header{gap:5px}#language{font:600 13px system-ui;direction:ltr;min-height:38px;h
 const dict=["مدیریت داخلی‌ها", "میزبان", "نام", "شماره", "شماره‌ها باید یکتا، ۱ تا ۸ رقمی و بدون صفر ابتدایی باشند.", "تعویض هر دو رمز", "حذف داخلی", "اسکن QR", "این کد رمز ورود دارد. فقط به صاحب داخلی نشان دهید. تا تعویض رمز معتبر است.", "مشخصات دستی", "بستن", "کد متعلق به این برنامه نیست یا نامعتبر است.", "دسترسی دوربین را بررسی کنید.", "یک حساب خالی بدون قفل پروفایل انتخاب کنید.", "تنظیم حساب محلی بدون رمزنگاری؟ فقط روی وای‌فای خصوصی", "کد گوشی میزبان را اسکن کنید", "متصل", "منتظر اتصال", "افزودن داخلی", "داخلی‌های وای‌فای", "تماس خروجی برای مهمان‌ها", "تماس", "فقط داخلی، بدون خط شهری", "از خانه کنار شمارهٔ هر مهمان QR را بزنید.", "شمارهٔ داخلی یا خط معتبر وارد کنید.", "۱ تا ۸ رقم • ↻ تعویض رمز • × حذف"]
 let cameraFeed=null,scanGeneration=0
 function closePair(){
+ if(typeof stopGreeting==="function")stopGreeting(false)
  ++scanGeneration
  if(cameraFeed)cameraFeed.getTracks().forEach(t=>t.stop())
  cameraFeed=null
@@ -273,7 +274,7 @@ function refresh(){
  txt('last',live&&v[6]&&v[6]!==200?'کد آخرین تماس  '+v[6]:'')
  $('settings').disabled=run;txt('lock',run?'برای ویرایش، ابتدا مرکز را خاموش کنید.':'شبکهٔ فعال گوشی را انتخاب کنید.');txt('apply',run?'خاموش کردن برای ویرایش':'اعمال و روشن کردن مرکز');show('forget',!run&&c.save)
  txt('hint',!live?'ابتدا مرکز را روشن کنید.':ok?'شمارهٔ کامل با صفر اول وارد کنید.':'شمارهٔ داخلی متصل را وارد کنید.');$('call').disabled=!live||!!state.remote;txt('call',dict[21]+' · '+(c.directory||book)[0].number)
- show('joinShortcut',!run&&!me)
+ show('joinShortcut',false);showStats(v)
  if(state.boxOnly||state.remote||me&&me!=='200'){
   $('call').disabled=!users.length;txt('call',ui[16]+' · '+extLabel(me));txt('hint',ui[24]+'  '+users.map(extLabel).join(' • '));show('which',false)
  }
@@ -333,10 +334,10 @@ function pollRoom(){
   me=r.id||'';users=online.split(',').filter(id=>id&&id!==me)
   if(session&&!users.includes(session.peer))endVideo(false)
   txt('badge',me?extLabel(me):(c.directory||book)[0].number)
-  show('pair',!!online&&me==='200'&&!users.length);show('guest',!state.running&&!online);show('leave',!!me&&me!=='200')
+  show('pair',!!online&&me==='200'&&!users.length);show('guest',false);show('leave',!!me&&me!=='200')
   txt('roomState',r.issue||(online?(users.length?'متصل به مرکز · '+users.length+' داخلی دیگر آنلاین':'منتظر ورود یک داخلی دیگر'):state.running?'داخلی‌های وای‌فای باید فعال باشند.':me?'در حال اتصال…':'گفت‌وگو و تصویر روی وای‌فای خصوصی'))
 
-  if(!online&&!r.issue&&!state.running&&!me)txt('roomState',ui[27])
+  if(!online&&!r.issue&&!state.running&&!me)txt('roomState',centerText[14])
   let sel=$('peer'),current=sel.value;sel.innerHTML=''
   for(let id of users)sel.add(new Option(id,id));if(users.includes(current))sel.value=current
   show('social',users.length>0);draw()

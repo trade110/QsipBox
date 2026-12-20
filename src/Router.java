@@ -8,6 +8,7 @@ import java.net.*;
 import org.json.*;
 public class Router extends Service{
  static {System.loadLibrary("box");}
+ native int center(int mode,String number,int agents,int timeout,boolean trunks,String path,int length);
  native int codecs(String order);
  native int plan(String[] entries);
  native int boot(String[] args,int prefix,int port,int dst,boolean out);
@@ -121,6 +122,18 @@ public class Router extends Service{
     numbers.append(fields[2*i]);
    }
    if(codecs(new JSONObject(getSharedPreferences("invites",0).getString("settings","{}")).optString("sipOrder","AUGO"))!=0||plan(fields)!=0)throw new IllegalArgumentException();
+   JSONObject menu=new JSONObject(getSharedPreferences("invites",0).getString("settings","{}")).optJSONObject("center");
+   if(menu==null)menu=new JSONObject();
+   int mode=menu.optInt("mode",0),agents=0;
+   JSONArray members=menu.optJSONArray("members");
+   if(mode>0&&members!=null)for(int m=0;m<members.length();m++){
+    for(int i=1;i<directory.length();i++)if(members.getString(m).equals(fields[2*i]))agents|=1<<(i-1);
+   }
+   java.io.File greeting=new java.io.File(getFilesDir(),"ivr.wav");
+   int seconds=(int)(greeting.length()+15955)/16000;
+   if((mode>0&&!lan)||center(mode,menu.optString("num","700"),agents,menu.optInt("wait",60),menu.optBoolean("trunks",false),greeting.getAbsolutePath(),seconds)!=0){
+    fail("SIP · IVR / Queue · "+Lang.t("داخلی‌های محلی به وای‌فای خصوصی با محدوده مناسب نیاز دارند"));return;
+   }
    int r=boot(new String[]{ip,o.getString("a"),o.getString("b"),"","","","",""},lan?addr.getPrefixLength():0,5060,200,false);
    if(r!=0){fail(Lang.t("خطای شروع مرکز تلفن • ")+r);return;}
    if(lan){

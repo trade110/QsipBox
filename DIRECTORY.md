@@ -1,21 +1,19 @@
-# Qsip Box 0.7.0 · Android test build
+# Qsip Box 0.8.0 and Qsip Plus 0.9.0
 
-[راهنمای فارسی](DIRECT-0.7.fa.md) · [Download](downloads/) · [Test coverage](tests/results-0.7.txt)
+[Android downloads](downloads/) · [راهنمای فارسی](DIRECT-0.8.fa.md) · [Tests](tests/results-0.8.txt)
 
-Install Box 0.7.0 on both devices. Give each guest a unique number of 1–8 digits without a leading zero. For a local group use Internal only on trusted private Wi-Fi. For a separate trunk-free direct session choose Advanced settings → Start direct hub. Both modes run on the Android host.
+Install Box on the Android host. Install Plus on each user phone. Both are experimental ARM64 builds.
 
-1. Open a guest profile, create a one-use QR and share it privately or save the PNG. On the other phone, use Qsip Box 0.7.0 to scan it or open the image from the gallery.
-2. The guest can contact the host immediately. Approve access to other approved guests or disconnect. After disconnection, issue a new invitation. For local SIP in Qsip Plus, enter the separate account details manually.
-3. Invitations default to 10 minutes. The host has 5 minutes by default to approve the first connection. Change either limit before issuing a new QR. Regeneration invalidates the previous invitation for that guest.
+![Host IVR settings, Plus dialer and invitation screen](docs/roles.png)
 
-![Illustrative QR, approval and conversation screens](docs/direct.png)
+## Invite a user
 
-Advanced settings → Start direct hub runs on the phone without a trunk or external relay. Direct voice, video and chat require a reachable phone address on TCP 5100. Carrier NAT, filtering or an address change can prevent connection. The QR contains the endpoint, a temporary token, a slot and a certificate fingerprint. The first successful claimant consumes the code. Confirm their identity independently. TLS protects the guest-to-host link. The host can access messages and relayed media. Keep SIP and RTP private. A Box disconnect does not revoke separate SIP accounts.
+In Box create an extension and tap Create QR. Choose local mode on the same private Wi-Fi or Start direct hub on separate networks. In Plus open Team above the dialer and choose the image or scan the code. The SIP account scanner also recognizes QB2. Only the first successful connection redeems it. The operator verifies the person and grants access to other approved participants or disconnects them. Disconnection requires a new invitation. Keep Team visible for incoming calls. Messages are session-only.
 
-These tests used local processes, simulated media and browser mocks. No physical phone, carrier path or public Internet connection was verified.
+A direct connection needs a reachable host on TCP 5100. Carrier NAT, inbound filtering, lack of an IPv6 route or a changed address can prevent connection. There is no external relay. TLS terminates on the host. Never publish SIP or RTP.
 
-## Settings in 0.7.0
+## SIP queue and IVR
 
-Use Settings to create and edit extensions, rank SIP audio codecs, choose WebRTC preferences and manage quiet message alerts. Tap Create QR beside a guest. If the hub is off, start a local Box-only session from that dialog. The app waits for the listener and decodes the QR before displaying it.
+Stop the PBX, open Settings → IVR and call queue, choose queue or voice menu, configure a unique service number (default 700), agents and timeout. Record a 2–30 second greeting for the voice menu. Mention the digit printed beside each selected agent. Zero or no selection sends the call to the first available agent. Routing all inbound trunks is optional and off by default. Answering to play the greeting can start billing.
 
-Quick start runs only the Box service on private Wi-Fi. For SIP use Settings → Lines and network. SIP codec enablement and priority apply at startup. WebRTC preferences depend on device and peer support. Media via the phone uses PCM 8/16 bit and JPEG or WebP with a compatible peer. Chat history stays in memory. Android may still show the foreground-service indicator.
+Start the SIP PBX under Lines and network on trusted private Wi-Fi. Quick QR and direct mode run only the Box session service. Enter the separate credentials shown in each Box profile in Plus as a SIP account on UDP 5098. With a registered caller and another registered agent, dial 700 from the SIP dialer without a trunk. Send DTMF to select an agent. The queue uses FIFO for callers waiting for the same available agent and shares three slots with ringing and connected calls. Box invitation sessions do not grant SIP credentials, trunk privileges or queue membership.

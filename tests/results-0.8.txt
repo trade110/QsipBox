@@ -1,0 +1,16 @@
+IVR audio received
+Two callers waiting for selected busy agent
+DTMF routing, FIFO order and call cleanup passed
+Box and Plus TLS connection and approval OK
+Routing messages and media through Room.java using TLS
+UI five lines and handset selection OK
+Video fallback after simulated ICE interruption OK
+Simulated ICE Persian chat, consent, two-way video + audio, mute and camera release OK
+Two-way audio without camera stream OK
+index local and direct QR accepted on both Plus entry points
+en local and direct QR accepted on both Plus entry points
+ar local and direct QR accepted on both Plus entry points
+fr local and direct QR accepted on both Plus entry points
+de local and direct QR accepted on both Plus entry points
+ru local and direct QR accepted on both Plus entry points
+zh local and direct QR accepted on both Plus entry points

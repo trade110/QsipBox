@@ -73,6 +73,7 @@ header{gap:5px}#language{font:600 13px system-ui;direction:ltr;min-height:38px;h
 const dict=["管理分机", "主机", "姓名", "号码", "号码须唯一，1 至 8 位，首位不能为零。", "更换两个密码", "删除分机", "扫描二维码", "包含凭据，仅供本人使用。更换密码前有效。", "手动设置", "关闭", "二维码无效或应用不匹配。", "请检查相机权限。", "请选择未锁定的空账户。", "设置未加密 SIP？仅限私人 Wi-Fi", "扫描主机上的二维码", "已连接", "等待连接", "添加分机", "Wi-Fi 分机", "允许访客外呼", "呼叫", "仅限内线，无需运营商", "在首页点击分机旁的 QR。", "请输入有效号码。", "1–8 位 • ↻ 更换密钥 • × 删除"]
 let cameraFeed=null,scanGeneration=0
 function closePair(){
+ if(typeof stopGreeting==="function")stopGreeting(false)
  ++scanGeneration
  if(cameraFeed)cameraFeed.getTracks().forEach(t=>t.stop())
  cameraFeed=null
@@ -273,7 +274,7 @@ function refresh(){
  txt('last',live&&v[6]&&v[6]!==200?'上次通话代码  '+v[6]:'')
  $('settings').disabled=run;txt('lock',run?'请先关闭交换机再编辑。':'选择当前网络。');txt('apply',run?'停止并编辑':'应用并启动');show('forget',!run&&c.save)
  txt('hint',!live?'请先启动交换机。':ok?'请输入以 0 开头的完整号码。':'输入已连接的分机号。');$('call').disabled=!live||!!state.remote;txt('call',dict[21]+' · '+(c.directory||book)[0].number)
- show('joinShortcut',!run&&!me)
+ show('joinShortcut',false);showStats(v)
  if(state.boxOnly||state.remote||me&&me!=='200'){
   $('call').disabled=!users.length;txt('call',ui[16]+' · '+extLabel(me));txt('hint',ui[24]+'  '+users.map(extLabel).join(' • '));show('which',false)
  }
@@ -333,10 +334,10 @@ function pollRoom(){
   me=r.id||'';users=online.split(',').filter(id=>id&&id!==me)
   if(session&&!users.includes(session.peer))endVideo(false)
   txt('badge',me?extLabel(me):(c.directory||book)[0].number)
-  show('pair',!!online&&me==='200'&&!users.length);show('guest',!state.running&&!online);show('leave',!!me&&me!=='200')
+  show('pair',!!online&&me==='200'&&!users.length);show('guest',false);show('leave',!!me&&me!=='200')
   txt('roomState',r.issue||(online?(users.length?'已连接交换机 · '+users.length+' 其他分机在线':'等待其他分机'):state.running?'请启用 Wi-Fi 分机。':me?'连接中…':'私人 Wi-Fi 聊天和视频'))
 
-  if(!online&&!r.issue&&!state.running&&!me)txt('roomState',ui[27])
+  if(!online&&!r.issue&&!state.running&&!me)txt('roomState',centerText[14])
   let sel=$('peer'),current=sel.value;sel.innerHTML=''
   for(let id of users)sel.add(new Option(id,id));if(users.includes(current))sel.value=current
   show('social',users.length>0);draw()

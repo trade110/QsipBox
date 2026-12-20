@@ -326,6 +326,13 @@ public class Phone extends Activity {
   catch(Exception e){js(Lang.t("historyMsg('انتخابگر فایل پیدا نشد')"));}
  }
  public class Bridge {
+    @JavascriptInterface public void team(String invite){
+      if(invite==null||invite.length()>300||(!invite.isEmpty()&&!invite.matches("QB2/[a-zA-Z0-9.:-]{2,120}/20[1-8]/[a-f0-9]{32}/[a-f0-9]{32}/[-D]")))return;
+      runOnUiThread(()->{
+       Team.scanned=invite.isEmpty()?null:invite;
+       startActivity(new Intent(Phone.this,Team.class));
+      });
+    }
   @JavascriptInterface public void alerts(){runOnUiThread(()->Updates.menu(Phone.this));}
 
   @JavascriptInterface public boolean language(String code){

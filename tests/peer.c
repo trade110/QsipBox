@@ -45,6 +45,7 @@ int main(int argc,char**argv){
     printf("[%d,%d,%d]\n",ai.status,ci.state,ci.media_status);
     fflush(stdout);continue;
    }else if(!strcmp(b,"answer"))rc=pjsua_call_answer(id,200,NULL,NULL);
+   else if(!strncmp(b,"key",3)){pj_str_t keys=S(b+3);rc=pjsua_call_dial_dtmf(id,&keys);}
    else if(!strcmp(b,"end"))pjsua_call_hangup_all();
    else if(!strcmp(b,"play")){
     pj_str_t path=S("tone.wav");rc=pjsua_player_create(&path,0,&player);

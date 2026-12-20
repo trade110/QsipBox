@@ -73,6 +73,7 @@ header{gap:5px}#language{font:600 13px system-ui;direction:ltr;min-height:38px;h
 const dict=["Manage extensions", "Host", "Name", "Number", "Use unique 1–8 digit numbers without a leading zero.", "Replace both passwords", "Delete extension", "Scan QR", "Contains credentials. Show only to its owner. Valid until you rotate passwords.", "Manual details", "Close", "Wrong app or invalid code.", "Check camera access.", "Choose an empty slot without a locked profile.", "Set up unencrypted local SIP? Private Wi-Fi only", "Scan the code on the host", "Connected", "Waiting", "Add extension", "Wi-Fi extensions", "Allow guest outbound calls", "Call", "Internal only · No carrier", "Tap QR beside a guest on Home.", "Enter a valid extension or phone number.", "1–8 digits • ↻ reset keys • × delete"]
 let cameraFeed=null,scanGeneration=0
 function closePair(){
+ if(typeof stopGreeting==="function")stopGreeting(false)
  ++scanGeneration
  if(cameraFeed)cameraFeed.getTracks().forEach(t=>t.stop())
  cameraFeed=null
@@ -273,7 +274,7 @@ function refresh(){
  txt('last',live&&v[6]&&v[6]!==200?'Last call code  '+v[6]:'')
  $('settings').disabled=run;txt('lock',run?'Stop the PBX before editing.':'Select the active network.');txt('apply',run?'Stop to edit':'Apply and start');show('forget',!run&&c.save)
  txt('hint',!live?'Start the PBX first.':ok?'Enter full number starting with 0.':'Enter a connected extension.');$('call').disabled=!live||!!state.remote;txt('call',dict[21]+' · '+(c.directory||book)[0].number)
- show('joinShortcut',!run&&!me)
+ show('joinShortcut',false);showStats(v)
  if(state.boxOnly||state.remote||me&&me!=='200'){
   $('call').disabled=!users.length;txt('call',ui[16]+' · '+extLabel(me));txt('hint',ui[24]+'  '+users.map(extLabel).join(' • '));show('which',false)
  }
@@ -333,10 +334,10 @@ function pollRoom(){
   me=r.id||'';users=online.split(',').filter(id=>id&&id!==me)
   if(session&&!users.includes(session.peer))endVideo(false)
   txt('badge',me?extLabel(me):(c.directory||book)[0].number)
-  show('pair',!!online&&me==='200'&&!users.length);show('guest',!state.running&&!online);show('leave',!!me&&me!=='200')
+  show('pair',!!online&&me==='200'&&!users.length);show('guest',false);show('leave',!!me&&me!=='200')
   txt('roomState',r.issue||(online?(users.length?'Connected to PBX · '+users.length+' other extensions online':'Waiting for others'):state.running?'Enable Wi-Fi extensions.':me?'Connecting…':'Chat and video on private Wi-Fi'))
 
-  if(!online&&!r.issue&&!state.running&&!me)txt('roomState',ui[27])
+  if(!online&&!r.issue&&!state.running&&!me)txt('roomState',centerText[14])
   let sel=$('peer'),current=sel.value;sel.innerHTML=''
   for(let id of users)sel.add(new Option(id,id));if(users.includes(current))sel.value=current
   show('social',users.length>0);draw()

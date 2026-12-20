@@ -73,6 +73,7 @@ header{gap:5px}#language{font:600 13px system-ui;direction:ltr;min-height:38px;h
 const dict=["إدارة الأرقام الداخلية", "المضيف", "الاسم", "الرقم", "رقم فريد من 1 إلى 8 أرقام بلا صفر في البداية.", "تغيير كلمتي المرور", "حذف الداخلي", "مسح QR", "رمز سري لصاحب الرقم فقط. صالح حتى تغيير كلمة المرور.", "تفاصيل يدوية", "إغلاق", "رمز غير صالح أو تطبيق مختلف.", "تحقق من إذن الكاميرا.", "اختر حسابًا فارغًا دون قفل.", "إعداد SIP دون تشفير؟ واي فاي خاص فقط", "امسح رمز المضيف", "متصل", "انتظار", "إضافة داخلي", "داخليات واي فاي", "السماح للضيوف بالصادر", "اتصال", "داخلي فقط بلا خط", "اضغط QR بجوار الضيف في الرئيسية.", "أدخل رقمًا صالحًا.", "1–8 أرقام • ↻ تغيير المفاتيح • × حذف"]
 let cameraFeed=null,scanGeneration=0
 function closePair(){
+ if(typeof stopGreeting==="function")stopGreeting(false)
  ++scanGeneration
  if(cameraFeed)cameraFeed.getTracks().forEach(t=>t.stop())
  cameraFeed=null
@@ -273,7 +274,7 @@ function refresh(){
  txt('last',live&&v[6]&&v[6]!==200?'رمز آخر اتصال  '+v[6]:'')
  $('settings').disabled=run;txt('lock',run?'أوقف السنترال للتعديل.':'اختر الشبكة النشطة.');txt('apply',run?'إيقاف للتعديل':'تطبيق وتشغيل');show('forget',!run&&c.save)
  txt('hint',!live?'شغّل السنترال أولًا.':ok?'أدخل الرقم كاملًا مع صفر البداية.':'أدخل داخليًا متصلًا.');$('call').disabled=!live||!!state.remote;txt('call',dict[21]+' · '+(c.directory||book)[0].number)
- show('joinShortcut',!run&&!me)
+ show('joinShortcut',false);showStats(v)
  if(state.boxOnly||state.remote||me&&me!=='200'){
   $('call').disabled=!users.length;txt('call',ui[16]+' · '+extLabel(me));txt('hint',ui[24]+'  '+users.map(extLabel).join(' • '));show('which',false)
  }
@@ -333,10 +334,10 @@ function pollRoom(){
   me=r.id||'';users=online.split(',').filter(id=>id&&id!==me)
   if(session&&!users.includes(session.peer))endVideo(false)
   txt('badge',me?extLabel(me):(c.directory||book)[0].number)
-  show('pair',!!online&&me==='200'&&!users.length);show('guest',!state.running&&!online);show('leave',!!me&&me!=='200')
+  show('pair',!!online&&me==='200'&&!users.length);show('guest',false);show('leave',!!me&&me!=='200')
   txt('roomState',r.issue||(online?(users.length?'متصل بالسنترال · '+users.length+' داخليات أخرى متصلة':'بانتظار الآخرين'):state.running?'فعّل داخليات واي فاي.':me?'جار الاتصال…':'دردشة وفيديو عبر شبكة خاصة'))
 
-  if(!online&&!r.issue&&!state.running&&!me)txt('roomState',ui[27])
+  if(!online&&!r.issue&&!state.running&&!me)txt('roomState',centerText[14])
   let sel=$('peer'),current=sel.value;sel.innerHTML=''
   for(let id of users)sel.add(new Option(id,id));if(users.includes(current))sel.value=current
   show('social',users.length>0);draw()

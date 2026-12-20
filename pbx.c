@@ -22,11 +22,13 @@ typedef struct {char ip[48],number[40];int port,acc,route,out;} Line;
 static Line lines[5];
 typedef struct {
  int first,second,want,ringing,bridged,stopping,handset,answered,slot,mask,reason;
- long begin;
+ long begin,ring_at,retry[8],prompt_at;
+ int phase,choice,player,agent,zero;
+ unsigned long order;
  char targetNumber[40],caller[48];
 } Call;
 static Call calls[3];
-static void reset(Call *q){memset(q,0,sizeof *q);q->first=q->second=q->slot=-1;}
+static void reset(Call *q){memset(q,0,sizeof *q);q->player=q->first=q->second=q->slot=-1;}
 static Call *available(int mask,int slot){
  Call *empty=NULL;
  for(Call *q=calls;q<calls+3;q++){
@@ -180,6 +182,43 @@ static int choose(char *n){
  }
  return defaultLine;
 }
+/* FIFO for authenticated service-number calls and optional carrier lines.
+ * Agents are registered SIP guest slots only. No external forwarding. */
+static int queue_mode,agent_bits,queue_timeout,queue_trunks,ivr_seconds;
+static char service[9],announcement[512];
+static unsigned long arrival;
+int pb_center(int mode,const char *number,int bits,int timeout,int inbound,const char *path,int seconds){
+ if(active||mode<0||mode>2)return -1;
+ queue_mode=0;
+ if(!mode)return 0;
+ if(!valid(number)||strlen(number)>8||*number=='0'||slotOf(number)||bits<1||bits>=(1<<countGuests)||timeout<15||timeout>300)return -1;
+ if(mode==2&&(!path||!*path||strlen(path)>=sizeof announcement||seconds<1||seconds>35))return -1;
+ strcpy(service,number);agent_bits=bits;queue_timeout=timeout;queue_trunks=inbound;queue_mode=mode;
+ if(mode==2){strcpy(announcement,path);ivr_seconds=seconds;}
+ return 0;
+}
+static void stop_prompt(Call *q){
+ if(q->player>=0){pjsua_player_destroy(q->player);q->player=-1;}
+}
+static void digit(int id,int code){
+ for(Call *q=calls;q<calls+3;q++)if(q->first==id&&q->phase==1){
+  if(code=='0'){q->choice=0;q->zero=1;}
+  else if(code>'0'&&code<='8'&&(agent_bits&(1<<(code-'1'))))q->choice=code-'0';
+ }
+}
+static int next_agent(Call *q){
+ int busy=0,selected=q->choice?1<<(q->choice-1):agent_bits;
+ for(Call *a=calls;a<calls+3;a++)if(a->first>=0)busy|=a->mask;
+ for(int i=0;i<countGuests;i++){
+  int bit=1<<i;
+  if(!(selected&bit)||(busy&(bit<<1))||users[i].until<=now()||q->retry[i]>now())continue;
+  int older=0;
+  for(Call *a=calls;a<calls+3;a++)if(a->phase==2&&a->order<q->order&&(!a->choice||a->choice==i+1)&&!(a->mask&(bit<<1))&&a->retry[i]<=now())older=1;
+  if(!older)return 201+i;
+ }
+ return 0;
+}
+
 static void incoming(pjsua_acc_id acc,int id,pjsip_rx_data *r){
  char targetNumber[40],caller[48];int slot=-1;
  int trunk=provider(r);
@@ -197,6 +236,18 @@ static void incoming(pjsua_acc_id acc,int id,pjsip_rx_data *r){
    int route=lines[slot].route;strcpy(targetNumber,route==200?handset:users[route-201].name);
  }else if(!strcmp(targetNumber,caller)){pjsua_call_answer(id,486,NULL,NULL);return;}
  else if(!slotOf(targetNumber)&&strlen(targetNumber)>3)slot=choose(targetNumber);
+ if(queue_mode&&((trunk&&queue_trunks)||(!trunk&&!strcmp(targetNumber,service)))){
+   int src=trunk?0:slotOf(caller);
+   if(!trunk&&src<201){pjsua_call_answer(id,403,NULL,NULL);return;}
+   int mask=src?1<<(src-200):0;
+   Call *queued=available(mask,-1);
+   if(!queued||!((agent_bits<<1)&~mask)){pjsua_call_answer(id,486,NULL,NULL);return;}
+   queued->first=id;queued->begin=now();queued->slot=trunk?slot:-1;queued->mask=mask;
+   queued->order=++arrival;queued->phase=queue_mode==2?1:2;queued->answered=queue_mode==2;
+   strcpy(queued->caller,caller);
+   if(pjsua_call_answer(id,queued->answered?200:180,NULL,NULL))queued->stopping=1;
+   return;
+ }
  int dst=routeFor(targetNumber,!trunk&&slot>=0&&lines[slot].out,slot);
  if(!dst){pjsua_call_answer(id,480,NULL,NULL);return;}
  int mask=(trunk?0:1<<(slotOf(caller)-200))|(dst==1?0:1<<(dst-200));
@@ -210,11 +261,16 @@ static void state(int id,pjsip_event *ev){
  pjsua_call_info c;
  if(pjsua_call_get_info(id,&c))return;
  for(Call *q=calls;q<calls+3;q++)if(c.state==PJSIP_INV_STATE_DISCONNECTED&&(id==q->first||id==q->second)){
+   if(q->phase==3&&id==q->second&&!q->bridged&&!q->stopping){
+     q->second=-1;q->phase=2;q->mask&=~(1<<(q->agent-200));
+     q->retry[q->agent-201]=now()+6;continue;
+   }
    if(!q->stopping)q->reason=c.last_status;
    q->stopping=1;
  }
 }
 static void finish(Call *q){
+ stop_prompt(q);
  q->stopping=1;
  if(q->first>=0&&pjsua_call_is_active(q->first))pjsua_call_hangup(q->first,q->reason>=400&&q->reason<600?q->reason:0,NULL,NULL);
  if(q->second>=0&&pjsua_call_is_active(q->second))pjsua_call_hangup(q->second,0,NULL,NULL);
@@ -233,9 +289,31 @@ static int sound(void){
 }
 static void step(Call *q){
  if(q->first<0)return;
- if(q->stopping||!pjsua_call_is_active(q->first)||(!q->bridged&&now()-q->begin>45)||(q->bridged&&now()-q->begin>7200)){
+ if(q->stopping||!pjsua_call_is_active(q->first)||(!q->bridged&&now()-q->begin>(q->phase?queue_timeout:45))||(q->bridged&&now()-q->begin>7200)){
     if(!q->stopping)q->reason=408;
     finish(q);return;
+ }
+ if(q->phase==1){
+   pjsua_call_info ci;
+   if(!live(q->first,&ci))return;
+   if(!q->prompt_at){
+     pj_str_t path=S(announcement);
+     if(pjsua_player_create(&path,PJMEDIA_FILE_NO_LOOP,&q->player)||pjsua_conf_connect(pjsua_player_get_conf_port(q->player),ci.conf_slot)){
+       q->reason=500;finish(q);return;
+     }
+     q->prompt_at=now();
+   }
+   if(!q->choice&&!q->zero&&now()-q->prompt_at<ivr_seconds+2)return;
+   stop_prompt(q);q->phase=2;
+ }
+ if(q->phase==2){
+   int agent=next_agent(q);if(!agent)return;
+   q->agent=agent;q->phase=3;q->ring_at=now();q->mask|=1<<(agent-200);
+   q->want=agent;strcpy(q->targetNumber,users[agent-201].name);
+ }
+ if(q->phase==3&&q->second>=0&&now()-q->ring_at>=15){
+   int previous=q->second;q->second=-1;q->phase=2;q->mask&=~(1<<(q->agent-200));
+   q->retry[q->agent-201]=now()+6;pjsua_call_hangup(previous,0,NULL,NULL);return;
  }
  if(q->want&&q->want!=200){
    int dst=q->want;q->want=0;
@@ -250,7 +328,7 @@ static void step(Call *q){
    if((q->handset&&sound())||pjsua_conf_connect(a.conf_slot,port)||pjsua_conf_connect(port,a.conf_slot)){
      q->reason=500;finish(q);return;
    }
-   q->bridged=1;q->begin=now();q->ringing=0;
+   q->phase=0;q->bridged=1;q->begin=now();q->ringing=0;
  }
 }
 void pb_tick(void){
@@ -285,7 +363,9 @@ const char *pb_info(void){
  snprintf(json,sizeof json,"[%d,%d,%d,%d,%d,%d,%d,\"%s\",%ld,%d,%d,[%d,%d,%d,%d,%d],[%d,%d,%d,%d,%d]]",active,code,err,(int)(users[0].until>now()),(int)(users[1].until>now()),q->first<0?0:q->ringing?1:q->bridged?3:2,last,q->caller,q->bridged?now()-q->begin:0,q->handset,q->slot,stat[0],stat[1],stat[2],stat[3],stat[4],busy[0],busy[1],busy[2],busy[3],busy[4]);
  int online=0;
  for(int i=0;i<countGuests;i++)if(users[i].until>now())online|=1<<i;
- size_t at=strlen(json)-1;snprintf(json+at,sizeof json-at,",%d]",online);
+ int queued=0,ivr=0,offered=0;
+ for(Call *a=calls;a<calls+3;a++){queued+=a->phase==2;ivr+=a->phase==1;offered+=a->phase==3;}
+ size_t at=strlen(json)-1;snprintf(json+at,sizeof json-at,",%d,%d,%d,%d]",online,queued,ivr,offered);
  return json;
 }
 void pb_stop(void){
@@ -325,7 +405,7 @@ int pb_start(const char *ip,int bits,const char *k1,const char *k2,const char *h
  configured=0;
  int rc=pjsua_create();if(rc)return rc;active=1;
  pjsua_config cfg;pjsua_config_default(&cfg);cfg.thread_cnt=0;cfg.max_calls=8;
- cfg.cb.on_incoming_call=incoming;cfg.cb.on_call_state=state;
+ cfg.cb.on_incoming_call=incoming;cfg.cb.on_call_state=state;cfg.cb.on_dtmf_digit=digit;
  pjsua_media_config mc;pjsua_media_config_default(&mc);mc.clock_rate=16000;mc.no_vad=1;
  pjsua_logging_config log;pjsua_logging_config_default(&log);log.msg_logging=0;log.console_level=1;
  OK(pjsua_init(&cfg,&log,&mc));

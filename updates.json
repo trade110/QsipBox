@@ -1,12 +1,12 @@
 {
   "box": {
     "package": "ir.qsip.box.plus",
-    "version": "0.7.0",
-    "code": 7
+    "version": "0.8.0",
+    "code": 8
   },
   "phone": {
     "package": "ir.qsip.mobile5.plus",
-    "version": "0.8.0",
-    "code": 10
+    "version": "0.9.0",
+    "code": 11
   }
 }

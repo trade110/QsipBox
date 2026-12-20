@@ -7,7 +7,7 @@ de:'Einstellungen|Nebenstellen|Nebenstelle erstellen|Nebenstelle einrichten|Leit
 ru:'Настройки|Добавочные|Создать номер|Настройки номера|Линии и сеть|Аудио и кодеки|Видео и кодеки|Сообщения|Создать QR|Подавление эха|Шумоподавление|Автоусиление|Приоритет кодеков|Разрешение|Кадров в секунду|Предел битрейта|Тихие уведомления|Отправка по Enter|Сообщений в памяти на чат|Очистить чаты|Подготовка…|Проверьте сеть и центр.|Ошибка QR|Запустить локально и создать QR|Кодеки SIP применяются при перезапуске.|Авто|Не удалось сохранить|Напрямую|Через центр|Введите номер|Запустите центр для приглашения.|Назад|Для изменения остановите центр.|Этот сеанс|Приглашения и доступ|Звук|Обновления и уведомления',
 zh:'设置|分机|创建分机|分机设置|线路与网络|音频与编解码器|视频与编解码器|消息|生成二维码|消除回声|抑制噪声|自动增益|编码优先级|分辨率|每秒帧数|码率限制|静默通知|回车发送|每个会话保留消息数|清空聊天|正在生成…|中心未就绪，请检查网络。|无法生成二维码|启动本地中心并生成二维码|重启后应用 SIP 编码设置。|自动|保存失败|直连媒体|通过主机|输入分机号|启动中心以创建邀请。|返回|请先停止中心再编辑。|当前会话|邀请与访问|声音|更新和通知'
 })[document.documentElement.lang.slice(0,2)].split('|')
-const L=k=>labels07[k]
+const L=k=>k===37?centerText[0]:labels07[k]
 let guestDirect=false
 const ui=({
 fa:"تنظیمات پیشرفته|مرکز مستقیم روی گوشی|آدرس گوشی یا دامنه|اعتبار دعوت (دقیقه)|مهلت تأیید (دقیقه)|ذخیره|دعوت یک‌بارمصرف|اشتراک‌گذاری|ذخیره تصویر|انتخاب از گالری|در انتظار تأیید|تأیید و ادامه|قطع دسترسی|دعوت فعال|لغو دعوت|پیام|صوتی|تصویری|این کد فقط یک اتصال می‌دهد. آن را تنها برای گیرنده بفرستید.|اتصال مستقیم به آدرس قابل‌دسترسی گوشی و TCP 5100 نیاز دارد. در صورت تغییر آدرس، دعوت تازه بسازید.|فعلاً فقط با میزبان در ارتباط است.|تا پایان همین اتصال|آدرس عمومی پیدا نشد|گفت‌وگوها|شماره داخلی|شروع مرکز مستقیم|اسکن کنید یا عکس دعوت را از گالری باز کنید.|ورود با دعوت|دوباره بساز|شبکه محلی|بدون خط شهری • صدا، تصویر و پیام",
@@ -158,7 +158,7 @@ function showInvite(i,force=false){
  const w=pairLayer(ui[6]+' · '+book[i].number);w.dataset.qr=i
  w.append(canvas);addText(w,'Qsip Box  ·  '+book[i].number,'b')
  addText(w,host+'  ·  TCP 5100','small','host07').dir='ltr'
- addText(w,ui[18])
+ addText(w,'Qsip Plus 0.9.0 · '+ui[18])
  const actions=addText(w,'','div','actions')
  for(let j=0;j<2;j++)actions.append(btn(ui[7+j],()=>{
   if(Box.ticket&&Box.ticket(ident(i))!==data)return qrProblem(i,L(21))
@@ -215,6 +215,7 @@ const shortcut=btn(ui[27],()=>go('chat'),'light');shortcut.id='joinShortcut'
 $('home').querySelector('article').after(shortcut)
 let subPage=0,roomReady=false,roomIssue='',pendingQR=0
 const settingsIcons={
+37:'M3 4h18v5H3zM3 14h11v5H3zM18 14v6M15 17h6',
 1:'M15 21v-3a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v3 M12 6a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M16 3q6 3 0 7 M17 14q5 0 5 7',
 2:'M2 21q0-8 7-8t7 8 M13 6a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M19 7v7 M15.5 10.5h7',
 3:'M4 6h6m4 0h6M4 12h10m4 0h2M4 18h2m4 0h10M10 4v4M14 10v4M6 16v4',
@@ -247,9 +248,9 @@ function section07(k){
  heading.textContent=L(k);return07.hidden=k===0
  menu07.replaceChildren()
  if(k===0){
-  for(const group of [[1,2,3],[4,34],[5,6,7],[36]]){
+  for(const group of [[1,2,3],[4,34,37],[5,6,7],[36]]){
    let card=addText(menu07,'','article','menuCard')
-   group.forEach(j=>menuItem(card,j,()=>j===2?editExt(-1):j===34?(pendingQR=0,advanced()):j===36?Box.alerts():section07(j),j===1?book.map(x=>x.number).join('  ·  '):''))
+   group.forEach(j=>menuItem(card,j,()=>j===37?centerSettings():j===2?editExt(-1):j===34?(pendingQR=0,advanced()):j===36?Box.alerts():section07(j),j===1?book.map(x=>x.number).join('  ·  '):''))
   }
  }else if(k===1||k===3){
   const card=addText(menu07,'','article','menuCard')
@@ -368,4 +369,84 @@ function setBitrate(pc){
  for(let sender of pc.getSenders?.()||[])if(sender.track?.kind==='video'){
   try{const p=sender.getParameters();if(p.encodings?.length){p.encodings[0].maxBitrate=1000*(+cfg.kbps||1024);sender.setParameters(p).catch(()=>{})}}catch(e){}
  }
+}
+
+const centerText=({
+fa:'منشی و صف تماس|خاموش|صف تماس|منشی گویا و صف|شمارهٔ سرویس|مهلت صف (ثانیه)|داخلی‌های پاسخ‌گو|مسیر همهٔ خطوط ورودی|ضبط پیام خوشامد|توقف و ذخیره|کلید هر داخلی در فهرست آمده است. صفر برای اولین پاسخ‌گوی آزاد است. پس از ذخیره، مرکز SIP را از «خطوط و شبکه» روی وای‌فای خصوصی روشن کنید.|در صف|در منشی|در حال زنگ|کاربران با Qsip Plus وارد شوند.|ضبط یا ذخیره انجام نشد. مجوز میکروفون را بررسی کنید و حداقل دو ثانیه صحبت کنید.|در حال ضبط|با پاسخ خودکار ممکن است هزینهٔ تماس از زمان پخش پیام محاسبه شود.',
+en:'IVR and call queue|Off|Queue|Voice menu and queue|Service number|Timeout (s)|SIP agents|Route all inbound trunks|Record greeting|Stop and save|Use the keys beside the agents. Zero selects the first free agent. Start SIP on private Wi-Fi under Lines and network.|Waiting|In menu|Ringing|Join from Qsip Plus.|Check microphone permission and record at least two seconds.|Recording|Answering the call to play the greeting may incur charges.',
+ar:'الرد الآلي والانتظار|إيقاف|قائمة الانتظار|رد آلي وانتظار|رقم الخدمة|المهلة بالثواني|الموظفون|كل الخطوط الواردة|تسجيل الترحيب|إيقاف وحفظ|اختر الرقم بجانب الموظف أو صفراً لأول متاح. شغل SIP عبر واي فاي خاص من إعدادات الشبكة.|انتظار|القائمة|رنين|ادخل من Qsip Plus.|تحقق من الميكروفون وسجل ثانيتين على الأقل.|تسجيل|قد تبدأ الرسوم عند تشغيل الترحيب.',
+fr:'Accueil vocal et file|Désactivé|File|Menu vocal et file|Numéro du service|Délai (s)|Agents SIP|Toutes les lignes entrantes|Enregistrer l’accueil|Arrêter et sauver|Touches ci-dessous ou zéro pour le premier agent libre. Activez SIP en Wi-Fi privé dans Lignes et réseau.|Attente|Menu|Sonnerie|Rejoignez via Qsip Plus.|Vérifiez le micro et enregistrez deux secondes minimum.|Enregistrement|Des frais peuvent commencer dès le message.',
+de:'Sprachmenü und Warteschlange|Aus|Warteschlange|Sprachmenü und Warteschlange|Servicenummer|Wartezeit (s)|SIP-Agenten|Alle eingehenden Leitungen|Begrüßung aufnehmen|Stoppen und speichern|Tasten unten oder Null für freien Agenten. SIP im privaten WLAN unter Leitungen starten.|Warten|Menü|Klingeln|Über Qsip Plus beitreten.|Mikrofon prüfen, mindestens zwei Sekunden aufnehmen.|Aufnahme|Die Begrüßung kann Gebühren auslösen.',
+ru:'Голосовое меню и очередь|Выкл.|Очередь|Меню и очередь|Номер службы|Ожидание (с)|Операторы SIP|Все входящие линии|Записать приветствие|Остановить и сохранить|Клавиши указаны ниже. Ноль — свободный оператор. Запустите SIP по частной Wi-Fi сети в разделе линий.|Ожидают|Меню|Вызов|Вход через Qsip Plus.|Проверьте микрофон и запишите минимум две секунды.|Запись|С начала приветствия может взиматься плата.',
+zh:'语音菜单和排队|关闭|排队|语音菜单和排队|服务号码|等待秒数|SIP 坐席|所有入站线路|录制问候语|停止并保存|根据列表按键，按零转空闲坐席。在网络设置通过私人 Wi-Fi 启动 SIP。|排队|菜单|振铃|请使用 Qsip Plus 加入。|检查麦克风权限并至少录两秒。|录音中|播放问候语时可能开始计费。'
+})[document.documentElement.lang.slice(0,2)].split('|')
+const stats08=addText(document.createElement('div'),'','article')
+$('directory').parentElement.before(stats08)
+function showStats(v){
+ stats08.hidden=!state.running||!!state.boxOnly||!Number(cfg.center?.mode)||v.length<17
+ if(!stats08.hidden)stats08.textContent=[11,12,13].map(k=>centerText[k]+' '+v[k+3]).join('   ·   ')
+}
+let stopGreeting=null
+function centerSettings(){
+ const t=centerText,w=pairLayer(t[0]),settings=cfg.center||{},agents=[]
+ if(state.running){addText(w,L(32));return}
+ function field(title,values,value){
+  let input=document.createElement(values?'select':'input')
+  if(values)values.forEach(([key,label])=>input.add(new Option(label,key)))
+  else{input.inputMode='numeric';input.maxLength=8;input.dir='ltr'}
+  input.value=value;addText(w,title,'label').append(input);return input
+ }
+ const mode=field('SIP',[[0,t[1]],[1,t[2]],[2,t[3]]],settings.mode||0)
+ mode.id='ivrMode'
+ const num=field(t[4],null,settings.num||'700'),wait=field(t[5],[30,60,90,120,180,300].map(x=>[x,x]),settings.wait||60)
+ addText(w,t[6],'h3')
+ function toggle(label,value){
+  let row=addText(w,label,'label','settingRow'),checkbox=document.createElement('input')
+  checkbox.type='checkbox';checkbox.checked=value;row.append(checkbox);return checkbox
+ }
+ book.slice(1).forEach((entry,k)=>agents.push(toggle((k+1)+' → '+entry.number+' '+(entry.name||''),settings.members?.includes(entry.number)??true)))
+ const trunks=toggle(t[7],!!settings.trunks)
+ addText(w,t[10]);addText(w,t[17],'small')
+ const mic=btn(t[8],async()=>{
+  if(stopGreeting){stopGreeting(true);return}
+  mic.disabled=true
+  try{
+   let ctx=new AudioContext(),stream
+   try{await ctx.resume();stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false})}catch(e){ctx.close();throw e}
+   if(!w.isConnected){stream.getTracks().forEach(t=>t.stop());ctx.close();return}
+   let samples=[],source=ctx.createMediaStreamSource(stream),node=ctx.createScriptProcessor(4096,1,1),start=Date.now(),ratio=ctx.sampleRate/8000
+   node.onaudioprocess=e=>{
+    const f=e.inputBuffer.getChannelData(0)
+    for(let j=0;j+ratio<=f.length&&samples.length<240000;j+=ratio){
+     let sum=0,k=Math.floor(j)
+     for(;k<Math.floor(j+ratio);k++)sum+=f[k]
+     samples.push(Math.round(32767*Math.max(-1,Math.min(1,sum/ratio))))
+    }
+   }
+   source.connect(node);node.connect(ctx.destination);mic.textContent=t[9];mic.disabled=false;save.disabled=true
+   const timer=setInterval(()=>{
+    let elapsed=Math.floor((Date.now()-start)/1000)
+    info.textContent=t[16]+' · '+elapsed+' / 30'
+    if(!w.isConnected||elapsed>=30)stopGreeting(w.isConnected)
+   },250)
+   stopGreeting=keep=>{
+    stopGreeting=null;clearInterval(timer);node.disconnect();source.disconnect();node.onaudioprocess=null
+    stream.getTracks().forEach(t=>t.stop());ctx.close();save.disabled=false;mic.textContent=t[8]
+    if(!keep)return
+    let bytes='';for(let sample of samples)bytes+=String.fromCharCode(sample&255,(sample>>8)&255)
+    info.textContent=Box.greeting(btoa(bytes))?'✓ '+Box.greetingSeconds()+' s':t[15]
+   }
+  }catch(e){mic.disabled=false;info.textContent=t[15]}
+ })
+ w.append(mic)
+ const info=addText(w,Box.greetingSeconds()+' s')
+ const save=btn(ui[5],()=>{
+  const n=num.value.trim().replace(/[۰-۹٠-٩]/g,v=>v.charCodeAt(0)&15),members=book.slice(1).filter((_,i)=>agents[i].checked).map(x=>x.number)
+  if(+mode.value&&(!/^[1-9]\d{0,7}$/.test(n)||book.some(x=>x.number===n))){info.textContent=dict[4];return}
+  if(+mode.value&&!members.length){info.textContent=t[6];return}
+  if(+mode.value===2&&!Box.greetingSeconds()){info.textContent=t[8];return}
+  cfg.center={num:n,members,wait:+wait.value,mode:+mode.value,trunks:trunks.checked}
+  Box.optionsSave(JSON.stringify(cfg));closePair();section07(4)
+ },'solid')
+ w.append(save)
 }

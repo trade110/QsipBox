@@ -1,0 +1,21 @@
+body{background:#f3f6f6;color:#172f36}article{box-shadow:0 2px 8px #16353908;border:1px solid #e3ebeb;border-radius:20px}button{font-weight:600;overflow-wrap:anywhere}
+.avatar{display:inline-grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:50%;color:white;font:600 18px v,Arial;background:#258576}
+button.person{background:white;display:flex;align-items:center;gap:12px;text-align:start;padding:13px 0;color:#123239;border-bottom:1px solid #edf1f2;border-radius:0}
+.person .desc{flex:1;min-width:0;overflow-wrap:anywhere}.person small,.person b{display:block}.person small{color:#537174;font-size:13px;font-weight:400}.person .pending{color:#98520e}.action{background:#e8f7f3;padding:8px 10px;border-radius:12px;color:#087363;font:bold 14px Arial}
+#manage{margin-top:12px}.advanced,#scanQR{margin:6px 0;background:#def3ee;color:#12635a}.hero .advanced{color:#dffaf3;background:#ffffff14;margin-bottom:0}
+#pairLayer{background:#0e252fa8;backdrop-filter:blur(5px)}#pairLayer .pairPanel{max-height:92vh;overflow:auto;padding:20px}#pairBody .avatar{width:84px;height:84px;font-size:30px;margin-top:12px}
+#pairBody h2{font-size:23px;margin:10px 0 0}#pairBody p{font-size:14px;margin:9px 0 14px;color:#476564}#pairBody label{text-align:start}
+#pairBody button{margin:5px 0;min-height:46px}#pairBody .solid,#send{background:#087865;color:white}#pairBody .deny,.decision .deny{color:#ac352d;background:#fff0ee}.actions,.decision{display:flex;gap:8px}.actions button,.decision button{flex:1;min-width:0}
+#pairCode{width:min(100%,300px);height:auto;display:block;margin:auto}#pairBody details{margin-top:18px;font-size:13px}
+.chatHead{background:#0c5a50;padding:12px 10px;border-radius:18px 18px 0 0;gap:6px}.chatHead button,#video,.chatHead select{min-width:0;min-height:42px;max-width:none;padding:5px;color:#fff;background:#ffffff1c;border:0;margin:0;font-size:13px;width:auto;flex:0 1 auto}.chatHead select{flex:1;background:#0c5a50;font-weight:700;font-size:15px}.chatHead .avatar{height:37px;width:37px;flex-basis:37px;font-size:15px}
+#chatlog{height:clamp(210px,45vh,520px);padding:18px 12px;background-color:#eae9e1;background-image:radial-gradient(#29494212 1px,transparent 1px);background-size:15px 15px}
+#chatlog div,#chatlog .mine{box-shadow:0 1px 2px #16353020;max-width:85%;font-size:15px;line-height:1.7;color:#132e31;background:#fff;align-self:flex-start;border-radius:3px 15px 15px 15px;padding:7px 12px}
+#chatlog div.mine{align-self:flex-end;background:#d0f6d9;color:#12382f;border-radius:15px 3px 15px 15px}
+#chatlog time{font:11px Arial;direction:ltr;display:inline-block;margin-inline:8px 0;color:#58716c;vertical-align:sub}
+#compose{padding:9px;background:#eae9e1;border-radius:0 0 18px 18px;gap:7px}#compose input{border:0;border-radius:25px;margin:0;min-width:0}#compose button{border-radius:24px;min-width:60px;font-size:14px;padding:8px}
+.decision:not(:empty){padding-bottom:10px}#guest p{margin:10px 0}#pair{margin-bottom:12px}#access{display:none}
+#social #peer{background:#0c5a50;color:white;direction:inherit}#chatlog time{margin:0 7px}
+
+#teamBar button{width:auto;background:#e0f1ef;color:#185d54;padding:6px 15px}#teamBar b{font-size:19px}
+#guest b{display:block;margin-top:18px}#chat h1{margin-top:8px}#guest button{background:#087463;color:white}
+#guest button.advanced{background:#e1f3ed;color:#076358}#roomState{font-size:15px}

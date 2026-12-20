@@ -124,9 +124,11 @@ header{gap:5px}#language{font:600 13px system-ui;direction:ltr;min-height:38px;h
 .deskRow button{background:#e2f5ef;color:#056855;font-size:20px}.deskRow .drop{background:#fff0ec;color:#b12e26}
 .deskInfo{padding:10px 0;border-bottom:1px solid #edf1ef}.deskInfo div{flex:1;overflow-wrap:anywhere}.deskInfo small{display:block}.deskInfo button{width:56px}
 #quick{margin-top:10px}#newDesk{margin-top:14px}#deskPanel{padding:12px}
+header{padding-inline:3%;gap:5px}#team{white-space:nowrap;flex-shrink:0;padding-inline:8px!important}#badge{min-width:0;overflow-wrap:anywhere;padding:4px 6px}#brand{font-size:22px}#brand i{height:28px;width:28px}
+@media(max-width:380px){#brand i{display:none}#team{font-size:12px!important}.locale{max-width:74px}#badge{font-size:11px}}
 </style>
 <body><div id="app">
-<header><div id="brand"><i data-ico="phone"></i>Qsip</div><label class="locale" dir="ltr"><span>فارسی ▾</span><select id="language" aria-label="Language" onchange="switchLocale(this)"><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh">简体中文</option><option value="ru">Русский</option><option value="fa" selected>فارسی</option></select></label><button id="badge" onclick="show('settings')">افزودن حساب</button></header>
+<header><div id="brand"><i data-ico="phone"></i>Qsip</div><button id="team" onclick="SIP.team('')" style="min-height:39px;background:#d8efe9;color:#07584b;padding:4px 11px;font-size:14px;font-weight:bold">داخلی‌ها</button><label class="locale" dir="ltr"><span>فارسی ▾</span><select id="language" aria-label="Language" onchange="switchLocale(this)"><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh">简体中文</option><option value="ru">Русский</option><option value="fa" selected>فارسی</option></select></label><button id="badge" onclick="show('settings')">افزودن حساب</button></header>
 <main>
 <section id="dial"><div class="linebar" id="outgoing" hidden></div>
 <input id="display" inputmode="none" readonly placeholder="شماره را وارد کنید" aria-label="شماره مقصد">
@@ -189,7 +191,7 @@ header{gap:5px}#language{font:600 13px system-ui;direction:ltr;min-height:38px;h
 <button class="soft" onclick="show('clips')">مشاهده و ذخیرهٔ فایل‌ها</button>
 </section>
 <section id="about" hidden><h1>دربارهٔ Qsip</h1>
-<div class="panel">Qsip 0.8.0 • PJSIP 2.17 • ARM64</div>
+<div class="panel">Qsip 0.9.0 • PJSIP 2.17 • ARM64</div>
 <p dir="rtl" style="text-align:center;font-weight:700;line-height:1.9">ساخته شده برای انحصار شکنی در جهان</p>
 <button type="button" id="aboutContact" class="soft" onclick="SIP.device('contactNumber')">شمارهٔ تماس <bdi dir="ltr" style="display:inline-block;margin-inline:6px;white-space:nowrap">+989122272694</bdi></button>
 <p>نسخهٔ آزمایشی تماس صوتی با چهار حساب SIP. اطلاعات حساب ذخیره‌شده و کلید گواهی در حالت ذخیره با کلید Android Keystore رمزگذاری می‌شوند. گزارش تماس و فایل صوتی در فضای خصوصی برنامه هستند و رمزگذاری جداگانه ندارند.</p></section>
@@ -279,6 +281,8 @@ async function scanPair(){
  }catch(e){if(token===scanGeneration){closePair();alert(dict[12])}}
 }
 function importPair(data){
+ data=data.trim()
+ if(/^QB2\/[a-zA-Z0-9.:-]{2,120}\/20[1-8]\/[a-f0-9]{32}\/[a-f0-9]{32}\/[-D]$/.test(data)){SIP.team(data);return}
  const parts=data.split('/'),[format,ip,n,secret]=parts
  if(format!=='QSIP1'||parts.length!==4||!privateHost(ip)||!(/^[1-9]\d{0,7}$/).test(n)||!/^[A-Z2-9]{18}$/.test(secret))return alert(dict[11])
  if(deviceProfile.host||configs[editing]||attempt)return alert(dict[13])

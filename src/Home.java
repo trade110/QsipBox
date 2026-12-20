@@ -37,12 +37,22 @@ public class Home extends Activity{
   String s=pending;pending=null;
   if(s==null||Router.current!=null)return;
   try{
-   if(checkSelfPermission("android.permission.RECORD_AUDIO")!=0){Router.error="مجوز میکروفون برای داخلی ۲۰۰ لازم است";return;}
+   if(checkSelfPermission("android.permission.RECORD_AUDIO")!=0){Router.error=Lang.t("مجوز میکروفون برای داخلی ۲۰۰ لازم است");return;}
    if(new JSONObject(s).getBoolean("save"))prefs.edit().putString("line",secure(s,true)).apply();else prefs.edit().remove("line").apply();
    Router.error="";startForegroundService(new Intent(this,Router.class).putExtra("data",s));
-  }catch(Exception e){Router.error="خطا در ذخیره یا شروع سرویس";}
+  }catch(Exception e){Router.error=Lang.t("خطا در ذخیره یا شروع سرویس");}
  }
- volatile Room guest;
+ static volatile Room guest;
+ volatile boolean visible;
+ void openChat(Intent i){
+  if(!"chat".equals(i.getAction()))return;
+  String p=i.getStringExtra("peer");
+  if(p!=null&&p.matches("20[012]"))web.evaluateJavascript("openThread('"+p+"')",null);
+  i.setAction(null);
+ }
+ public void onNewIntent(Intent i){super.onNewIntent(i);openChat(i);}
+ public void onResume(){super.onResume();visible=true;web.evaluateJavascript("if(typeof focusPeer==='function')focusPeer()",null);}
+ public void onPause(){visible=false;ChatAlert.reading="";super.onPause();}
  Room room(){Router r=Router.current;return r==null?guest:r.room;}
  PermissionRequest camera;
  void allowCamera(){
@@ -51,28 +61,38 @@ public class Home extends Activity{
   else req.deny();
  }
  public class Interface {
+  @JavascriptInterface public void reading(String peer){if(visible)ChatAlert.read(Home.this,peer);}
+  @JavascriptInterface public void alerts(){runOnUiThread(()->Updates.menu(Home.this));}
+
+  @JavascriptInterface public boolean language(String code){
+    if(Router.current!=null||guest!=null || !Lang.save(Home.this,code))return false;
+    runOnUiThread(()->recreate());return true;
+  }
+
   @JavascriptInterface public void leave(){
-   Room g=guest;guest=null;if(g!=null)Room.run(g::stop);
+   Room g=guest;guest=null;Live.end(Home.this);if(g!=null)Room.run(g::stop);
   }
   @JavascriptInterface public void join(String code){
    if(Router.current!=null)return;
    leave();String[] f=code.split("/");
    if(f.length!=4||!f[1].matches("20[12]")||!f[2].matches("[A-Za-z0-9]{18}")||!f[3].matches("[0-9a-f]{32}"))return;
-   Room g=new Room(f[1]);guest=g;
+   Room g=new Room(f[1]);guest=g;ChatAlert.watch(Home.this,g);
+   runOnUiThread(()->{if(guest==g){Live.start(Home.this);Updates.permission(Home.this);}});
    Room.run(()->{
     try{
      android.net.ConnectivityManager cm=getSystemService(android.net.ConnectivityManager.class);
      android.net.Network net=cm.getActiveNetwork();android.net.NetworkCapabilities n=cm.getNetworkCapabilities(net);
      if(n==null||!n.hasTransport(1)||n.hasTransport(4)||!android.util.Patterns.IP_ADDRESS.matcher(f[0]).matches()||!java.net.InetAddress.getByName(f[0]).isSiteLocalAddress())throw new IOException();
      g.join(f[0],f[2],f[3],net.getSocketFactory().createSocket());
-    }catch(Exception e){g.issue="وای‌فای خصوصی و آدرس مرکز را بررسی کنید";}
+    }catch(Exception e){g.issue=Lang.t("وای‌فای خصوصی و آدرس مرکز را بررسی کنید");}
+    finally{runOnUiThread(()->{if(guest==g)Live.end(Home.this);});}
    });
   }
   @JavascriptInterface public String messages(){
    Room r=room();if(r==null)return "{}";
    try{
     java.util.List<String> recv=new java.util.ArrayList<>();r.inbox.drainTo(recv,20);
-    return new JSONObject().put("id",r.me).put("online",r.online).put("issue",r.issue).put("pin",r.pin).put("items",new JSONArray(recv)).toString();
+    return new JSONObject().put("id",r.me).put("online",r.online).put("issue",Lang.t(r.issue)).put("pin",r.pin).put("items",new JSONArray(recv)).toString();
    }catch(Exception e){return "{}";}
   }
   @JavascriptInterface public void post(String to,String body){
@@ -103,7 +123,7 @@ public class Home extends Activity{
  }
  public void onRequestPermissionsResult(int id,String[] p,int[] g){if(id==1)startBox();else if(id==2)allowCamera();}
  public void onCreate(Bundle state){
-  super.onCreate(state);
+  super.onCreate(state);Lang.init(this);Updates.schedule(this);
   prefs=getSharedPreferences("p",MODE_PRIVATE);
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
   getWindow().setStatusBarColor(0xff103437);getWindow().setNavigationBarColor(0xff103437);
@@ -121,14 +141,14 @@ public class Home extends Activity{
    }
    public void onPermissionRequestCanceled(PermissionRequest r){if(camera==r)camera=null;}
   });
-  web.setWebViewClient(new WebViewClient(){public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}});
+  web.setWebViewClient(new WebViewClient(){public void onPageFinished(WebView v,String url){openChat(getIntent());}public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}});
   web.addJavascriptInterface(new Interface(),"Box");
   try{
-   String html=new String(asset("index.html"),StandardCharsets.UTF_8).replace("url(vazir.ttf)","url(data:font/ttf;base64,"+Base64.encodeToString(asset("vazir.ttf"),2)+")");
+   String html=new String(asset(Lang.file()),StandardCharsets.UTF_8).replace("url(vazir.ttf)","url(data:font/ttf;base64,"+Base64.encodeToString(asset("vazir.ttf"),2)+")");
    web.loadDataWithBaseURL("https://box.invalid/",html,"text/html","UTF-8",null);
   }catch(Exception e){finish();}
  }
  public void onBackPressed(){web.evaluateJavascript("back()",r->{if("false".equals(r))moveTaskToBack(true);});}
  public void onStop(){super.onStop();web.evaluateJavascript("hideVideo()",null);}
- public void onDestroy(){new Interface().leave();web.destroy();super.onDestroy();}
+ public void onDestroy(){ChatAlert.reading="";web.destroy();super.onDestroy();}
 }

@@ -1,6 +1,15 @@
-# Qsip Box
+# Qsip Box and Qsip Plus
 
-**An experimental Android PBX with a Persian interface, five SIP accounts and local video and chat.** One Android device hosts the switchboard on trusted Wi-Fi. There is no cloud account requirement for local extensions.
+[دانلود برنامه‌های اندروید · Android downloads](downloads/README.md) · [Softphone source](mobile/) · [Build notes](BUILD.md)
+
+**Qsip Box 0.4.0** hosts a small Android PBX and local chat. **Qsip 0.7.0** is a separate SIP voice client. Both offer Persian, English, Arabic, French, German, Simplified Chinese and Russian.
+
+- Open **Setup** in Box or **Settings → Advanced** in Qsip, then **Notifications and updates**. Check now or enable daily checks. Android schedules checks when network is available. The alert links to the download page and installation is manual.
+- Daily checks are off by default. When enabled, the app requests a public version file from GitHub. No account credentials, extensions, contacts or message bodies are sent with the check. GitHub receives normal connection metadata, including IP address.
+- Box hosts and guests can receive private message alerts during a live LAN session. Tapping an alert opens the conversation. Messages are session-only. No cloud push, offline delivery or cross-network roaming.
+- An ongoing notification supports each active background session. Use Home to leave the screen. Stop the PBX, leave guest chat, or disconnect SIP accounts to end the corresponding service. Force-stop, reboot, Android power management and network changes can interrupt service. Video needs the app in front. These are test builds, without a guarantee of continuous uptime or end-to-end encryption.
+
+![Six localized screens](docs/intl.png)
 
 [راهنمای فارسی](docs/guide-fa.md) · [اتصال Qsip و طرح QR](docs/remote-fa.md) · [Build and tests](BUILD.md) · [Security](SECURITY.md)
 
@@ -8,11 +17,11 @@
 
 ## مرکز تلفن روی اندروید
 
-نسخهٔ آزمایشی ۰٫۲٫۰ برای اندروید ۸ به بالا، ARM64 و WebView به‌روز ساخته شده است. گوشی میزبان داخلی ۲۰۰ است. برای شروع، اتصال اپراتور را خاموش بگذارید و روی وای‌فای خصوصی یک حساب SIP در گوشی دیگر با شمارهٔ ۲۰۱ بسازید. آدرس و رمز را از «مشخصات اتصال گوشی‌های دیگر» بگیرید و ۲۰۰ را شماره‌گیری کنید.
+نسخهٔ آزمایشی ۰٫۴٫۰ برای اندروید ۸ به بالا، ARM64 و WebView به‌روز ساخته شده است. گوشی میزبان داخلی ۲۰۰ است. برای شروع، اتصال اپراتور را خاموش بگذارید و روی وای‌فای خصوصی یک حساب SIP در گوشی دیگر با شمارهٔ ۲۰۱ بسازید. آدرس و رمز را از «مشخصات اتصال گوشی‌های دیگر» بگیرید و ۲۰۰ را شماره‌گیری کنید.
 
 **هشدار امنیتی** سیگنال و صدای تماس SIP این نسخه رمزگذاری نمی‌شوند. هیچ پورتی را مستقیماً به اینترنت باز نکنید. اسکن QR امن برای حساب SIP هنوز در برنامه وجود ندارد.
 
-## What works in 0.2.0
+## Core PBX capabilities
 
 | Function | Scope |
 | --- | --- |

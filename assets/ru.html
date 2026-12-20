@@ -1,0 +1,339 @@
+<!doctype html><html lang="ru" dir="ltr"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;font-src data: 'self' file:;style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<style>
+@font-face{font-family:v;src:url(vazir.ttf)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:auto;background:#f2f6f5;color:#103437;font:15px/1.75 v,sans-serif;max-width:520px}main{padding:0 17px 102px}header,.row,nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:10px}header{height:70px}header b{font:bold 21px sans-serif;letter-spacing:-.8px}svg{fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;width:24px;height:24px;vertical-align:middle}h1,h2,p{margin:0}h1{font-size:23px}h2{font-size:17px;margin:16px 0 8px}small,p{color:#59716f;font-size:13px}article,details{background:white;border-radius:20px;padding:15px 17px;margin:10px 0;border:1px solid #e1eae7}article.hero{background:#103437;color:white;border:0;padding:20px;margin-top:0}.hero p,.hero small{color:#c4dbd8}.hero h1{margin:10px 0 0}.hero button{margin:18px 0 0;background:#a1f7bc;color:#103437}.hero button.stop,#end{background:#ffe5df;color:#a33122}.dot{display:inline-block;height:9px;width:9px;border-radius:20px;background:#93a9a7;margin-left:7px}.on{background:#42e997}.row{min-height:56px}.row+.row{border-top:1px solid #e7eeec}.tag,code{color:#096c58;background:#e3f7ef;padding:4px 10px;border-radius:10px;font-size:13px}.tag{font-weight:bold}code{direction:ltr;display:inline-block;user-select:text}button,input,select{width:100%;border:0;font:inherit;border-radius:14px;padding:11px 12px;min-height:48px}button{cursor:pointer;background:#116958;color:white;font-weight:bold}button:active{opacity:.68}button:disabled{opacity:.45}.light,nav button{color:#166657;background:#e2f4ec}nav{position:fixed;bottom:0;width:100%;max-width:520px;padding:9px 14px 12px;background:white;border-top:1px solid #e1eae7;z-index:3}nav button{color:#506968;font-size:13px;background:none;padding:6px}nav svg{display:block;margin:0 auto 2px}nav .sel{background:#def7ea;color:#075947}label{display:block;margin:12px 0 4px}input,select{background:#f2f6f5;color:#153936;outline-color:#13987f;font-size:16px}input{direction:ltr}input[type=checkbox]{accent-color:#087861;min-height:0;width:22px;height:22px;margin:0;flex-shrink:0}fieldset{padding:0;border:none;margin:0;min-width:0}summary{cursor:pointer;font-weight:bold}#error,.warn{background:#fff0db;color:#814408;border-radius:14px;padding:12px;margin:8px 0;font-size:13px}#error:empty,[hidden]{display:none!important}.center{text-align:center}#digits{font:30px sans-serif;text-align:center;background:none;min-width:0}#keys{display:grid;direction:ltr;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px auto;max-width:330px}#keys button{background:white;color:#103437;font:25px sans-serif;min-height:clamp(49px,8vh,76px);border:1px solid #dae8e3;border-radius:30px}#keys span{display:block;font:bold 10px sans-serif;color:#57817a;letter-spacing:2px}.tiny{width:auto}#who{font-size:36px;margin:25px 0}#phone{padding:30px 15px}#phase{color:#a1f7bc}#phone #answer{background:#a1f7bc}#phone #speaker{background:#265154;color:white}.muted{color:#687e7a}#conn{font-size:13px}.boxid{font:600 17px sans-serif;letter-spacing:1px}.delete{background:transparent;color:#a6382e;margin:6px 0}details .row{flex-wrap:wrap}#setup article:first-of-type{margin-top:12px}
+nav{gap:2px;padding-inline:4px}nav button{padding-inline:0;font-size:12px}#how{white-space:pre-line;line-height:2.2;color:#144741}#chatlog{height:clamp(145px,35vh,390px);overflow:auto;display:flex;flex-direction:column;gap:7px;padding:10px 0}#chatlog div{white-space:pre-wrap;overflow-wrap:anywhere;max-width:88%;background:#fff;padding:9px 13px;border-radius:18px 18px 4px 18px;align-self:flex-start}#chatlog .mine{align-self:flex-end;background:#c5f4d6;border-radius:18px 18px 18px 4px}#stage{position:relative;background:#103437;color:white;border-radius:18px;overflow:hidden;text-align:center;margin:12px 0;padding:10px}#remote,#still{width:100%;height:38vh;object-fit:contain}#near{position:absolute;width:25%;top:14px;right:12px;border-radius:12px;transform:scaleX(-1)}#stage button{font-size:13px}#hang{background:#ffd8d0;color:#802816}#pair code{overflow-wrap:anywhere;user-select:all;font:14px/1.8 monospace}#pair summary{cursor:pointer}#msg{background:white;direction:ltr}#social{padding:14px 0}#social select{background:white}#compose{margin-bottom:10px}#nchat.new{color:#b33}#nchat.new:after{content:' ●'}#more{padding:0;background:transparent;border:0}#trunk details{margin:12px 0;border-radius:12px;background:#f6f9f8}#trunk details input{background:white}#trunk label.row{margin:0}
+header{gap:5px}#language{font:600 13px system-ui;direction:ltr;min-height:38px;height:38px;flex:0 0 83px;width:83px;padding:0 3px;color:#164565;border:1px solid #b5ccda;background:white;border-radius:12px;margin:0}#badge{min-width:0;max-width:40%;white-space:normal;line-height:1.3;padding:5px 6px;font-size:12px}nav button{min-width:0;line-height:1.3;overflow-wrap:anywhere}nav span{padding-inline:4px}button,.row>*{overflow-wrap:anywhere;min-width:0}select{max-width:100%}header .flex{gap:4px}header b{white-space:nowrap}
+ @media(max-width:355px){#brand{font-size:21px;gap:4px}header{padding-inline:5px}header svg{max-width:21px}#language{flex-basis:76px;font-size:12px}nav button{font-size:10px}}
+ .locale{display:grid;place-items:center;position:relative;color:#164565;background:white;border:1px solid #b5ccda;border-radius:12px;font:600 13px/1.4 v,Arial,sans-serif;flex:0 0 84px;height:40px;margin:0;padding:0;white-space:nowrap}.locale #language{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.locale:focus-within{outline:2px solid #1164e9}@media(max-width:355px){.locale{font-size:12px;flex-basis:74px}} </style>
+<main><header><span class="tag" id=badge>Внутр. 200</span><label class="locale" dir="ltr"><span>Русский ▾</span><select id="language" aria-label="Language" onchange="switchLocale(this)"><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh">简体中文</option><option value="ru" selected>Русский</option><option value="fa">فارسی</option></select></label><div dir=ltr class=flex><svg style="color:#0e7561;width:31px;height:31px" viewBox="0 0 24 24"><path d="M12 7v5H5v5m7-5h7v5"/><path fill="currentColor" d="M10 3h4v4h-4zM3 17h4v4H3zm14 0h4v4h-4z"/></svg><b>Qsip Box</b></div></header>
+<div id=error></div>
+<section id=home>
+<article class=hero><div class=flex><span><i class=dot id=led></i>АТС</span><small dir=ltr id=conn></small></div><h1 id=head></h1><p id=sub></p><button id=power onclick="power()"></button></article>
+<h2>Внутренние номера</h2>
+<article style="padding-block:5px">
+<div class=row><b>200 · Этот телефон</b><small id=self></small></div>
+<div class=row id=r1><b>201 · Первый</b><small id=s1></small></div>
+<div class=row id=r2><b>202 · Второй</b><small id=s2></small></div>
+</article>
+<details id=access hidden><summary>Другие телефоны</summary><p>В той же сети Wi-Fi создайте учётную запись SIP по UDP. Логин — внутренний номер.</p><div class=row>Сервер и порт <code id=addr></code></div><div class=row>۲۰۱ <code id=key1></code></div><div class=row>۲۰۲ <code id=key2></code></div><p>Пароль сообщайте только владельцу.</p></details>
+<article><div class=flex><b>Линии оператора</b><span class=tag id=line></span></div><p id=how style="margin:9px 0"></p><button class=light onclick="go('setup')">Линии и сеть</button></article>
+<p id=last></p>
+</section>
+<section id=dial hidden><h1>Набор</h1><p id=hint></p><label id=which hidden>Исходящая линия<select id=pick></select></label><div class=flex dir=ltr><input inputmode=tel id=digits maxlength=11 placeholder="Номер" aria-label="Номер"><button class="tiny light" onclick="$('digits').value=$('digits').value.slice(0,-1)" aria-label="Очистить">⌫</button></div><div id=keys></div><button id=call onclick="dial()">Звонить с номера 200</button></section>
+<section id=setup hidden><h1>Настройка</h1><button type="button" class="soft" id="alerts" style="width:100%;background:#e2eff8;color:#163e5d;margin:8px 0" onclick="Box.alerts()">Уведомления и обновления</button><p id=lock>Выберите активную сеть.</p>
+<fieldset id=settings>
+<article><b>Подключение телефона</b><label for=net>Тип сети</label><select id=net onchange="change()"><option value=w>Wi-Fi</option><option value=m>Мобильные данные</option></select>
+<p id=sim hidden>Выберите разрешённую оператором SIM для данных. Работает только номер 200.</p>
+<label class=row id=lrow>Номера 201 и 202 по Wi-Fi<input type=checkbox id=lan onchange="change()"></label>
+<label class=row>Линия SIP оператора<input type=checkbox id=isp onchange="change()"></label>
+<p id=local>Проверка номеров возможна без линии.</p></article>
+<div id=trunk hidden></div><div id=more hidden><button class=light id=add onclick="addLine({})">＋ Добавить линию</button><p>Настройте номер, цель и права вызова для каждой линии. До 5 линий в одной сети.</p></div>
+<article><label class=row style="margin:0">Сохранить на устройстве с шифрованием<input type=checkbox id=save></label><p>Без сохранения пароли могут измениться после выхода.</p></article></fieldset>
+<p class=warn>Тестовая версия. SIP по UDP и звук без шифрования. Только для доверенной сети. Не открывайте порты роутера.</p>
+<p id=bad class=warn hidden></p><button onclick="power()" id=apply></button><button class=delete id=forget onclick="forget()">Сбросить настройки</button></section>
+<section id=chat hidden>
+<h1>Внутренний чат</h1>
+<p id=roomState></p>
+<article id=guest>
+<b>Подключение к АТС</b><p>Запустите АТС с номерами Wi-Fi. Вставьте сюда личный код из чата на главном телефоне.</p>
+<label>Код доступа<input id=token placeholder="IP / ID / Key / Pin" autocomplete=off spellcheck=false autocapitalize=none></label>
+<button id=join onclick="joinRoom()">Подключиться</button>
+</article>
+<details id=pair hidden><summary>Коды других телефонов</summary><p>Выделите долгим нажатием. Передавайте код только владельцу. На втором телефоне откройте чат без запуска АТС.</p>
+<label>Внутр. 201</label><code id=pa></code><label>Внутр. 202</label><code id=pb></code></details>
+<div id=social hidden>
+<div class=flex><select id=peer aria-label="Выбор номера" onchange="draw()"></select><button class=tiny style="white-space:nowrap" id=video onclick="videoCall()">Видеозвонок</button></div>
+<div id=stage hidden><img hidden id=still alt="Видеозвонок"><video id=remote autoplay playsinline></video><video id=near muted autoplay playsinline></video><p id=videoState style="color:white"></p>
+<div class=flex><button id=accept class=light onclick="acceptVideo()">Ответить с видео</button><button id=mute onclick="toggleTrack('audio')">Микрофон</button><button id=cam onclick="toggleTrack('video')">Камера</button><button id=hang onclick="endVideo()">Отбой</button></div></div>
+<div id=chatlog></div><div class=flex id=compose><input id=msg maxlength=1200 placeholder="Сообщение…" aria-label="Сообщение" onkeydown="if(event.key==='Enter')sendText()"><button class=tiny id=send onclick="sendText()">Отправить</button></div>
+<p>Сообщения хранятся до конца сеанса. Для видеовызовов держите приложение на экране.</p>
+</div><p id=chatnote></p>
+<button class=delete id=leave hidden onclick="leaveRoom()">Выйти из чата</button>
+</section>
+<section id=talk hidden><article id=phone class="hero center"><b id=phase></b><h1 id=who dir=ltr></h1><p id=timer dir=ltr></p><small id=mode></small><button id=answer onclick="Box.command('answer')">Ответить</button><button id=speaker onclick="speaker()">Динамик</button><button id=end onclick="Box.command('end')">Завершить</button></article></section>
+</main>
+<nav id=nav><button id=nhome onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 10L12 3l9 7v10H3zM9 20v-7h6v7"/></svg>Главная</button><button id=ndial onclick="go('dial')"><svg viewBox="0 0 24 24" id=pad></svg>Набор</button><button id=nchat onclick="go('chat')"><svg viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4zM8 9h8M8 13h5"/></svg>Чат</button><button id=nsetup onclick="go('setup')"><svg viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Настройка</button></nav>
+<script>
+function switchLocale(el){
+ let code=el.value;el.value=document.documentElement.lang.split('-')[0]
+ if(code===el.value||!confirm('Сменить язык? Несохранённые изменения будут потеряны.'))return
+ if(!Box.language(code))alert('Перед сменой языка завершите звонки и отключитесь.')
+}
+
+const $=id=>document.getElementById(id),txt=(id,t)=>$(id).textContent=t,show=(id,s)=>$(id).hidden=!s,check=id=>$(id).checked,val=id=>$(id).value.trim().replace(/[۰-۹٠-٩]/g,x=>x.charCodeAt(0)&15)
+function key(){return Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')}
+let c=JSON.parse(Box.read()),state={},page='',sp=false
+function updatePick(){
+ let select=$('pick');select.innerHTML=''
+ ;(c.lines||[]).forEach((l,i)=>{if(l.enabled!==false)select.add(new Option('Линия '+(i+1)+' · '+l.number,i))})
+ show('which',!!select.options.length)
+}
+function init(){
+ c.a=c.a||key();c.b=c.b||key();c.videoA=c.videoA||key();c.videoB=c.videoB||key()
+ c.lines=c.lines||(c.host?[{host:c.host,number:c.number,pass:c.pass,auth:c.auth,route:c.route,out:c.out,port:c.port}]:[])
+ $('net').value=c.wifi===false?'m':'w';$('lan').checked=c.lan!==false;$('isp').checked=!!c.lines.length
+ $('save').checked=!!c.save;$('trunk').innerHTML=''
+ ;(c.lines.length?c.lines:[{}]).forEach(l=>addLine(l));change();updatePick()
+}
+function addLine(l){
+ const el=document.createElement('article')
+ el.innerHTML='<div class=flex><b></b><button class="tiny delete">Удалить</button></div><label class=row>Включено<input type=checkbox class=enabled></label><label>Сервер SIP<input class=host maxlength=180 autocapitalize=none placeholder="sip.example.com"></label><label>Номер линии<input class=num maxlength=32 inputmode=tel></label><label>Пароль линии<input type=password class=pass maxlength=120 autocomplete=off></label><label>Куда направить<select class=route><option value=200>200 · Этот телефон</option><option>201</option><option>202</option></select></label><label class="row orow">Исходящие с 201 и 202<input type=checkbox class=out></label><details><summary>Порт и авторизация</summary><label>Порт UDP<input class=port inputmode=numeric maxlength=5></label><label>Логин<input class=auth maxlength=80 placeholder="По умолчанию номер линии" autocapitalize=none></label></details>'
+ const f=k=>el.querySelector('.'+k)
+ f('enabled').checked=l.enabled!==false;f('out').checked=!!l.out
+ for(let k of ['host','num','pass','port','route','auth'])f(k).value=k==='num'?l.number||'':l[k]||(k==='port'?5060:k==='route'?200:'')
+ f('delete').onclick=()=>{if(!confirm('Удалить линию?'))return;el.remove();if(!$('trunk').childElementCount){$('isp').checked=false;addLine({})}change()}
+ $('trunk').append(el);change()
+}
+function change(){
+ let w=$('net').value==='w';if(!w)$('lan').checked=false
+ let l=check('lan');if(!l)$('isp').checked=true
+ $('isp').disabled=!l;show('lrow',w);show('sim',!w)
+ show('trunk',check('isp'));show('more',check('isp'));show('local',!check('isp'));show('bad',false)
+ Array.from($('trunk').children).forEach((e,i)=>{
+  e.querySelector('b').textContent='Линия '+(i+1)
+  for(let k of ['host','num','pass','port','route','auth','out','enabled'])e.querySelector('.'+k).id=k+(i||'')
+  e.querySelector('.orow').hidden=!l;$('route'+(i||'')).disabled=!l
+  if(!l){$('route'+(i||'')).value=200;$('out'+(i||'')).checked=false}
+ })
+ show('add',$('trunk').childElementCount<5)
+}
+function readLines(){
+ let lines=[]
+ for(let i=0;i<$('trunk').childElementCount;i++){
+  let suffix=i||'',get=k=>val(k+suffix),host=get('host'),number=get('num'),pass=$('pass'+suffix).value,port=+get('port'),auth=get('auth')||number,route=+get('route'),out=check('out'+suffix),enabled=check('enabled'+suffix)
+  if(!/^[a-zA-Z0-9.-]+$/.test(host)||!/^\d{1,32}$/.test(number)||!pass||!Number.isInteger(port)||port<1||port>65535||/[\r\n]/.test(auth)||lines.some(l=>l.host===host&&l.port===port&&l.number===number)){
+    go('setup');txt('bad','Данные линии '+(i+1)+' неполны, неверны или повторяются.');show('bad',true);$('bad').scrollIntoView();return null
+  }
+  lines.push({host,number,pass,auth,route,port,out,enabled})
+ }
+ return lines
+}
+function focusPeer(){if(Box.reading)Box.reading(!document.hidden&&page==='chat'?$('peer').value:'')}
+document.addEventListener('visibilitychange',focusPeer)
+function openThread(id){pollRoom();go('chat');if(users.includes(id))$('peer').value=id;draw()}
+function go(p){
+ if(page==='talk'&&state.v&&state.v[5])return
+ if(session&&p!==page&&p!=="talk")return; if(p==="chat")$("nchat").classList.remove("new"); page=p;for(let i of ['home','dial','setup','chat','talk']){show(i,i===p);if(i!=='talk')$('n'+i).className=i===p?'sel':''}
+ focusPeer();show('nav',p!=='talk');$('access').open=false;scrollTo(0,0)
+}
+function back(){if(session){endVideo();return true}if(page==='talk'||page==='home')return false;go('home');return true}
+function forget(){if(!confirm('Удалить настройки и пароли?'))return;Box.command('forget');c={};init();refresh()}
+function power(){
+ if(state.running){Box.command('stop');return}
+ if(!c.save&&!c.host&&page==='home'&&!c.lan){go('setup');return}
+ let lines=check('isp')?readLines():[]
+ if(!lines)return
+ if(lines.some(x=>x.enabled&&x.out)&&!confirm('Исходящие вызовы могут быть платными. Продолжить?'))return
+ c={a:c.a,b:c.b,videoA:c.videoA,videoB:c.videoB,wifi:$('net').value==='w',lan:check('lan'),lines,save:check('save'),host:lines[0]?.host||''}
+ updatePick()
+ Box.start(JSON.stringify(c));go('home')
+}
+function refresh(){
+ state=JSON.parse(Box.status());let v=state.v||[],run=!!state.running,live=run&&!!v[0],lan=live?state.lan:c.lan!==false,ok=live&&v[1]===200&&!v[2],ph=live?v[5]:0
+ txt('error',state.error||'');txt('head',live?'АТС работает':run?'Запуск':'АТС выключена')
+ txt('sub',live?(lan?'Подключите телефоны к этой сети Wi-Fi.':'Звонки поступают сюда.'):run?'Проверка сети':c.host?'Включите разрешённую сеть.':'Начните в частной сети Wi-Fi без линии.')
+ txt('conn',live?state.kind+'  ·  '+state.ip:'');$('led').className=live?'dot on':'dot'
+ txt('power',run?'Остановить АТС':c.lan||c.host?'Запустить АТС':'Настроить');$('power').className=run?'stop':''
+ txt('self',live?'Готово':'Выключено')
+ for(let i of [1,2]){show('r'+i,lan);txt('s'+i,!live?'Выключено':v[i+2]?'Подключено':'Ожидание');$('s'+i).className=live&&v[i+2]?'tag':''}
+ show('access',live&&lan);txt('addr',live?state.ip+':5098':'');txt('key1',live?c.a:'');txt('key2',live?c.b:'')
+ const lines=c.lines||[],codes=v[11]||[v[1]],busy=v[12]||[]
+ ok=live&&codes.some(x=>x===200)
+ txt('line',lines.length? (live?codes.filter(x=>x===200).length:0)+' из '+lines.length+' Подключено':'Нет линии')
+ txt('how',lines.length?lines.map((l,i)=>{let k=codes[i];return (i+1)+' · '+l.number+' ← '+l.route+'　'+(l.enabled===false?'Выключено':!live?'Выкл.':busy[i]?'Занято':k===200?'Регистрация OK':k===-11?'Ошибка домена':k===-6?'Повтор':k?'Ошибка '+k:'Регистрация')}).join('\n'):'Внутренние звонки без линии.')
+ txt('last',live&&v[6]&&v[6]!==200?'Код последнего звонка  '+v[6]:'')
+ $('settings').disabled=run;txt('lock',run?'Перед изменением остановите АТС.':'Выберите активную сеть.');txt('apply',run?'Остановить и изменить':'Применить и запустить');show('forget',!run&&c.save)
+ txt('hint',!live?'Сначала запустите АТС.':ok?'Введите полный номер с нулём в начале.':'Введите подключённый номер.');$('call').disabled=!live;txt('call','Звонок с 200')
+ if(ph&&v[9]){
+  if(session)endVideo()
+  if(page!=='talk')go('talk')
+  txt('phase',['','Входящий вызов','Подключение','Разговор'][ph]);txt('who',v[7]==='unknown'?'Неизвестно':v[7]);txt('timer',ph===3?Math.floor(v[8]/60)+':'+('0'+v[8]%60).slice(-2):'')
+  txt('mode',v[10]>=0?'Линия '+(v[10]+1)+' · '+lines[v[10]]?.number:v[9]?'200 · Этот телефон':'Через АТС');show('answer',ph===1);show('speaker',ph===3&&v[9])
+ }else if(page==='talk'){go('home');sp=false;txt('speaker','Включить динамик')}
+}
+function speaker(){sp=!sp;Box.command(sp?'speaker':'ear');txt('speaker',sp?'Отключить динамик':'Включить динамик')}
+function dial(){let n=val('digits');if(!/^(20[12]|0[1-9]\d{5,9})$/.test(n)){alert('Введите 201, 202 или полный номер с нулём.');return}if(n.length===3)return Box.command(n)
+ let idx=+$('pick').value
+ if(!c.lines[idx]||state.v[11]?.[idx]!==200)return alert('Линия не зарегистрирована.')
+ if(confirm('Вызов с линии '+c.lines[idx].number+' на '+n+' ?'))Box.command('9'+(idx+1)+n)}
+for(let i=0;i<9;i++)$('pad').innerHTML+='<circle cx="'+(5+i%3*7)+'" cy="'+(5+Math.floor(i/3)*7)+'" r="1.3"/>'
+Array.from('123456789*0#').forEach((k,i)=>{let b=document.createElement('button');b.innerHTML=k+'<span>'+['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ','','',''][i]+'</span>';b.onclick=()=>{if($('digits').value.length<11)$('digits').value+=k};$('keys').appendChild(b)})
+let session=null,me='',users=[],logs={},oldRoom='',unread={}
+function joinRoom(){
+ let code=$('token').value.trim().replace(/\s/g,'')
+ if(!/^[0-9.]+\/20[12]\/[A-Za-z0-9]{18}\/[0-9a-f]{32}$/.test(code)){txt('chatnote','Неполный код.');return}
+ txt('chatnote','');Box.join(code);$('token').value=''
+}
+function leaveRoom(){endVideo();Box.leave();logs={};unread={};draw()}
+function draw(){focusPeer();
+ let dest=$('peer').value,log=$('chatlog');log.innerHTML=''
+ if(page==='chat')unread[dest]=0
+ for(let opt of $('peer').options)opt.textContent='Внутренний номер '+opt.value+(unread[opt.value]?' • '+unread[opt.value]:'')
+ for(let entry of logs[dest]||[]){
+  let b=document.createElement('div');b.dir='auto';b.className=entry.mine?'mine':'';b.textContent=entry.body;log.appendChild(b)
+ }
+ if(!log.children.length)log.innerHTML='<p class=center>Нет сообщений</p>'
+ log.scrollTop=log.scrollHeight
+}
+function record(id,body,mine){
+ let list=logs[id]||(logs[id]=[]);list.push({body,mine});if(list.length>80)list.shift()
+ if(!mine&&(page!=='chat'||$('peer').value!==id)){unread[id]=(unread[id]||0)+1;$('nchat').classList.add('new')}
+ draw()
+}
+function post(id,obj){Box.post(id,JSON.stringify(obj))}
+function sendText(){
+ let body=$('msg').value.trim(),id=$('peer').value
+ if(!body||!users.includes(id))return
+ post(id,{type:'msg',body});record(id,body,true);$('msg').value=''
+}
+function pollRoom(){
+ if(!Box.messages)return
+ let r=JSON.parse(Box.messages()),online=r.online||'',signature=[r.id,online,r.pin,r.issue,state.running,state.ip].join('|')
+ if(oldRoom!==signature){
+  oldRoom=signature
+  if(me!==r.id||!online){logs={};unread={};$('pair').open=false}
+  me=r.id||'';users=online.split(',').filter(id=>id&&id!==me)
+  if(session&&!users.includes(session.peer))endVideo(false)
+  txt('badge',me?'Внутренний номер '+me:'Внутр. 200')
+  show('pair',!!online&&me==='200');show('guest',!state.running&&!online);show('leave',!!me&&me!=='200')
+  txt('roomState',r.issue||(online?(users.length?'На связи с АТС · '+users.length+' других на связи':'Ждём остальных'):state.running?'Включите номера Wi-Fi.':me?'Подключение…':'Чат и видео в частной Wi-Fi сети'))
+  for(let k of ['a','b'])txt('p'+k,online&&me==='200'?[state.ip,k==='a'?'201':'202',k==='a'?c.videoA:c.videoB,r.pin].join('/'):'')
+  let sel=$('peer'),current=sel.value;sel.innerHTML=''
+  for(let id of users)sel.add(new Option(id,id));if(users.includes(current))sel.value=current
+  show('social',users.length>0);draw()
+ }
+ for(let raw of r.items||[]){
+  try{
+   let id=raw.slice(0,3),o=JSON.parse(raw.slice(3))
+   if(!users.includes(id))continue
+   if(o.type==='msg'&&typeof o.body==='string')record(id,o.body.slice(0,1200),false)
+   else signal(id,o)
+  }catch(e){}
+ }
+}
+function stage(incoming){
+ show('stage',true);show('accept',incoming);show('mute',false);show('cam',false)
+ $('peer').disabled=true;$('video').disabled=true;show('remote',!incoming);show('near',!incoming)
+ txt('videoState',incoming?'Видео с номера '+session.peer:'Запуск камеры…')
+ $('stage').scrollIntoView({block:'center'})
+ session.timer=setTimeout(()=>{if(session){endVideo();txt('chatnote','Время истекло.')}},50000)
+}
+function endVideo(send=true){
+ let s=session;if(!s)return;session=null
+ clearTimeout(s.recovery);clearTimeout(s.timer);clearTimeout(s.fallback);clearInterval(s.frames)
+ if(s.processor){s.processor.onaudioprocess=null;s.processor.disconnect()}
+ if(s.ac)s.ac.close().catch(()=>{})
+ show('still',false);$('still').removeAttribute('src')
+ if(send)post(s.peer,{type:'bye',id:s.id})
+ if(s.pc)s.pc.close()
+ if(s.stream)s.stream.getTracks().forEach(t=>t.stop())
+ $('remote').srcObject=$('near').srcObject=null
+ show('stage',false);$('peer').disabled=false;$('video').disabled=false
+}
+function hideVideo(){endVideo()}
+function toggleTrack(kind){
+ if(!session?.stream)return
+ let t=session.stream.getTracks().find(x=>x.kind===kind);if(!t)return
+ t.enabled=!t.enabled
+ txt(kind==='audio'?'mute':'cam',(kind==='audio'?'Микрофон':'Камера')+(t.enabled?'':' Выкл.'))
+}
+function videoCall(){
+ if(session||!$('peer').value)return
+ session={peer:$('peer').value,id:key()};stage(false);startMedia(session)
+}
+function acceptVideo(){if(!session||session.pc||session.starting)return;show('accept',false);show('near',true);show('remote',true);startMedia(session)}
+function failed(s){if(session===s){endVideo();txt('chatnote','Сбой видео. Проверьте доступ к камере и микрофону, Wi-Fi и WebView.')}}
+async function startMedia(s){
+ s.starting=true;txt('chatnote','')
+ try{
+  s.ac=new (window.AudioContext||window.webkitAudioContext)()
+  s.ac.resume().catch(()=>{})
+  let stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:20},facingMode:'user'},audio:{echoCancellation:true}})
+  if(session!==s){stream.getTracks().forEach(t=>t.stop());return}
+  $('near').srcObject=s.stream=stream
+
+
+  show('cam',true);show('mute',true);txt('mute','Микрофон');txt('cam','Камера')
+  if(s.via){relayMedia(s,true);return}
+  if(!window.RTCPeerConnection){if(s.offer){relayMedia(s,true);return}post(s.peer,{type:'offer',sdp:'',via:true,id:s.id});return}
+  let pc=s.pc=new RTCPeerConnection({iceServers:[]})
+  for(let t of stream.getTracks())pc.addTrack(t,stream)
+  pc.ontrack=e=>{if(session===s&&e.streams[0]){$('remote').srcObject=e.streams[0];$('remote').play().catch(()=>{})}}
+  pc.oniceconnectionstatechange=()=>{
+   if(session!==s)return
+   if(pc.iceConnectionState==='disconnected'){
+    clearTimeout(s.recovery)
+    txt('videoState','Восстановление видео…')
+    s.recovery=setTimeout(()=>{if(session===s && !s.relay && pc.iceConnectionState==='disconnected')relayMedia(s,true)},5000)
+   }
+   if(['connected','completed'].includes(pc.iceConnectionState)){clearTimeout(s.recovery);clearTimeout(s.timer);clearTimeout(s.fallback);txt('videoState','Связь · Номер '+s.peer)}
+   if(pc.iceConnectionState==='failed')relayMedia(s,true)
+  }
+  if(s.offer)await pc.setRemoteDescription({type:'offer',sdp:s.offer})
+  await pc.setLocalDescription(s.offer?await pc.createAnswer():await pc.createOffer())
+  if(pc.iceGatheringState!=='complete')await new Promise(resolve=>{pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')resolve()};setTimeout(resolve,2200)})
+  if(session!==s)return
+  let noPath=!pc.localDescription.sdp.includes('a=candidate:')
+  if(s.offer&&noPath){relayMedia(s,true);return}
+  post(s.peer,{id:s.id,type:pc.localDescription.type,sdp:pc.localDescription.sdp,via:noPath})
+  if(s.offer)s.fallback=setTimeout(()=>{if(!['connected','completed'].includes(pc.iceConnectionState))relayMedia(s,true)},8000)
+  txt('videoState',s.offer?'Подключение…':'Ожидание номера '+s.peer)
+ }catch(e){failed(s)}
+}
+function relayMedia(s,notify){
+ if(s!==session||s.relay||!s.stream)return
+ if(notify)post(s.peer,{type:'relay',id:s.id})
+ s.relay=true;clearTimeout(s.recovery);clearTimeout(s.fallback)
+ if(s.pc){s.pc.oniceconnectionstatechange=null;s.pc.close()}
+ $('remote').srcObject=null;show('remote',false);show('still',true)
+ let canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+ canvas.width=320;canvas.height=240
+ s.frames=setInterval(()=>{
+  if(session!==s||!s.stream.getVideoTracks()[0].enabled||!$('near').videoWidth)return
+  ctx.drawImage($('near'),0,0,320,240)
+  let b=canvas.toDataURL('image/jpeg',.45).split(',')[1]
+  if(b.length>18000)b=canvas.toDataURL('image/jpeg',.22).split(',')[1]
+  if(b.length<=18000)post(s.peer,{type:'frame',id:s.id,b})
+ },155)
+ let ac=s.ac,source=ac.createMediaStreamSource(s.stream)
+ let processor=s.processor=ac.createScriptProcessor(2048,1,1)
+ source.connect(processor);processor.connect(ac.destination)
+ processor.onaudioprocess=e=>{
+  if(session!==s||!s.stream.getAudioTracks()[0].enabled)return
+  let f=e.inputBuffer.getChannelData(0),bytes=''
+  for(let i=0;i<f.length;i++)bytes+=String.fromCharCode(Math.round(Math.max(-1,Math.min(1,f[i]))*127)+128)
+  post(s.peer,{type:'sound',rate:ac.sampleRate,id:s.id,b:btoa(bytes)})
+ }
+ txt('videoState','Связь через АТС…')
+}
+function receiveMedia(s,o){
+ if(!s.relay||s!==session||typeof o.b!=='string'||o.b.length>18000)return
+ if(o.type==='frame'){
+  $('still').src='data:image/jpeg;base64,'+o.b;s.receivedVideo=true
+ }else if(o.type==='sound'&&Number.isInteger(o.rate)&&o.rate>=8000&&o.rate<=96000){
+  let ac=s.ac,bytes=atob(o.b);if(bytes.length!==2048)return
+  let b=ac.createBuffer(1,bytes.length,o.rate),f=b.getChannelData(0)
+  for(let i=0;i<f.length;i++)f[i]=(bytes.charCodeAt(i)-128)/128
+  if(s.next>ac.currentTime+.48)return
+  let src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination)
+  let start=s.next>=ac.currentTime?s.next:ac.currentTime+.09;src.start(start);s.next=start+b.duration;s.receivedAudio=true
+ }
+ clearTimeout(s.timer);txt('videoState','Внутренний номер '+s.peer+' · Видео через АТС')
+}
+
+function signal(id,o){
+ if(typeof o.id!=='string'||o.id.length!==18)return
+ if(o.type==='offer'&&typeof o.sdp==='string'){
+  if(session||page==='talk'||document.hidden){post(id,{type:'busy',id:o.id});return}
+  go('chat');$('peer').value=id;draw();session={id:o.id,peer:id,offer:o.sdp,via:!!o.via};stage(true);return
+ }
+ let s=session;if(!s||s.id!==o.id||id!==s.peer)return
+ if(o.type==='relay'&&s.stream){relayMedia(s,false);return}
+ if(o.type==='frame'||o.type==='sound'){receiveMedia(s,o);return}
+ if(o.type==='answer'&&s.pc&&!s.offer)s.pc.setRemoteDescription({type:'answer',sdp:o.sdp}).catch(()=>failed(s))
+ if(o.type==='bye'||o.type==='busy'){endVideo(false);txt('chatnote',o.type==='busy'?'Занято.':'Вызов завершён.')}
+}
+
+init();go('home');refresh();setInterval(refresh,400);setInterval(()=>{if(session)pollRoom()},40);setInterval(()=>{if(!session)pollRoom()},280)
+</script></html>

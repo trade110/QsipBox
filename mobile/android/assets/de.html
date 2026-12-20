@@ -1,0 +1,509 @@
+<!doctype html><html lang="de" dir="ltr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data: 'self'">
+<title>Qsip</title>
+<style>
+@font-face{font-family:v;src:url(vazir.ttf)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#eef3f8;color:#132944;font:15px v,sans-serif;user-select:none}
+button,input,select{font:inherit;color:inherit;border:0;outline-offset:2px}
+button{background:none;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:7px;min-height:44px;border-radius:16px;touch-action:manipulation}
+button:active{background:#cde2fa!important;transform:scale(.96)}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app{height:100vh;max-width:540px;margin:auto;display:flex;flex-direction:column;background:linear-gradient(175deg,#fdfefe,#f1f6fb)}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between}
+header{direction:ltr;padding:10px 6% 5px;flex:none}
+b{font-weight:650}#brand{font:750 26px Arial;letter-spacing:-1.3px;display:flex;align-items:center;gap:8px}
+#brand i{display:grid;place-items:center;background:#1164e9;color:white;border-radius:12px;width:35px;height:35px}
+#brand svg{width:21px}
+#badge{background:#edf2f7;padding:0 13px;min-height:36px;font-size:13px;direction:ltr;color:#4c627b}
+#badge:before{content:'';border-radius:50%;width:8px;height:8px;background:currentColor}
+#badge.ok{color:#087b5d;background:#dff8ee}#badge.bad{color:#af3048;background:#ffebef}
+main{flex:1;overflow:auto;min-height:0;padding:0 6% 12px}
+nav{border-top:1px solid #e2eaf4;background:#fff;padding:7px 2% 9px;flex:none}
+nav button{flex:1;flex-direction:column;font-size:12px;color:#5a6d84;gap:3px}
+nav button.on{color:#105be2;font-weight:bold}
+nav span{padding:4px 17px;border-radius:22px;display:flex}
+.on span{background:#e3eeff}
+#dial{display:flex;flex-direction:column;min-height:435px;height:100%;direction:ltr;justify-content:space-evenly}
+#display{width:100%;background:none;min-width:0;text-align:center;font:500 36px Arial;letter-spacing:1px;position:relative}
+#display::placeholder{font:400 18px v;color:#72849a;letter-spacing:0}
+#grid{width:100%;max-width:360px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:clamp(7px,1.55vh,18px) 0}
+#grid button{width:clamp(61px,9.6vh,85px);height:clamp(61px,9.6vh,85px);border-radius:50%;background:#fff;border:1px solid #e1eaf4;box-shadow:0 3px 6px #19497608;flex-direction:column;gap:1px;font:500 31px Arial}
+#grid small{font:600 10px Arial;color:#617791;letter-spacing:2px;padding-left:2px}
+#tools{max-width:360px;width:100%;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;justify-items:center}
+#tools button{width:55px;color:#506784}
+#tools #go{background:#008664;color:white;height:clamp(58px,8.8vh,74px);width:clamp(74px,22vw,108px);border-radius:40px;box-shadow:0 7px 16px #00866430}
+#go svg{fill:currentColor;width:28px;height:28px}
+h1{font-size:24px;margin:17px 0 12px}h2{font-size:17px;margin:18px 0 9px}p{line-height:1.85;font-size:14px;color:#536885}
+label{display:block;font-size:14px;font-weight:550}
+input:not(#display):not([type=checkbox]):not([type=range]),select{width:100%;background:white;padding:11px;border-radius:13px;border:1px solid #cedbea;margin:4px 0 12px;direction:ltr;user-select:text}
+input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:#1264e9}
+.row{gap:12px}.row label{flex:1;min-width:0}
+.primary{background:#145fe2;color:white;width:100%;font-weight:bold;min-height:51px;margin:15px 0 6px}
+.red{color:#b62642;width:100%}
+.panel{background:#e7f0ff;color:#174588;border-radius:17px;padding:13px;margin:8px 0 16px;overflow-wrap:anywhere;font-size:14px}
+.panel.warn{background:#fff0da;color:#8b4800}
+#feedback{pointer-events:none;position:fixed;bottom:86px;margin:auto;width:86%;max-width:440px;right:0;left:0;padding:12px;border-radius:15px;background:#122947;color:white;text-align:center;z-index:10}
+[hidden]{display:none!important}
+.entry{width:100%;justify-content:flex-start;background:white;margin-bottom:9px;padding:13px;gap:15px;text-align:left}
+.entry span{flex:1}.entry small{display:block;color:#677b96}
+.entry svg{color:#165ed8}
+#live{text-align:center;padding:16px 0}
+#live strong{font-size:32px;display:block;direction:ltr}
+.ops{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+.ops button{background:white;min-height:56px;border:1px solid #dbe7f3}
+#live .end{background:#d32e47;color:white}
+#live .answer{background:#008664}
+#live input{text-align:center}
+#recent p,#people p{margin-top:25px;text-align:center}
+@media(max-height:650px){header{padding-top:5px}nav{padding:4px}#dial{min-height:392px}#grid{gap:6px}#grid button{width:58px;height:58px;font-size:26px}}
+
+nav button{font-size:11px;padding:2px}nav span{padding:4px 13px}
+.linebar{display:flex;gap:7px;overflow-x:auto;direction:ltr;flex-shrink:0;padding:3px 0}
+.linebar button{border:1px solid #dce5f0;min-height:38px;padding:4px 12px;border-radius:13px;font-size:13px;white-space:nowrap;background:white}
+.linebar button.chosen{background:#165ed8;color:white}
+.linebar button i{background:#c2cad4;width:8px;height:8px;border-radius:50%}
+.linebar button i.ready{background:#26d79c}
+#outgoing{justify-content:safe center}
+.soft{width:100%;background:#e1edff;color:#134ca2;margin:8px 0;padding:8px}
+.clip{background:white;border:1px solid #d9e4f1;border-radius:18px;padding:14px;margin:12px 0}
+.clip button{background:#eff5fc;font-size:14px;flex:1}
+#record{color:#b22647;border:1px solid #f7bdd0;width:100%;margin:12px 0}
+#record.recording{background:#ac2043;color:white}
+#record:before{content:'';width:12px;height:12px;border-radius:50%;background:currentColor}
+#record.recording:before{border-radius:2px}
+
+#sound{padding:12px 14px;background:white;border:1px solid #dbe5f1;border-radius:18px;text-align:left;margin:12px 0}
+#sound .row{font-size:13px;font-weight:600}
+#sound output{color:#145fe2;direction:ltr}
+#sound input[type=range]{width:100%;padding:0;display:block;height:24px;margin:3px 0 6px;direction:ltr;accent-color:#145fe2}
+.track{height:9px;background:#e9eff7;border-radius:6px;overflow:hidden;direction:ltr;margin-top:5px}
+.track i{height:100%;width:100%;display:block;transform-origin:left;transform:scaleX(0);transition:transform 95ms linear;background:linear-gradient(to right,#0b9965 0%,#21c3a1 65%,#f9ab28 85%,#e63654)}
+#live{padding:0}#live h2{margin:6px 0}#live p{margin:0}#live strong{font-size:25px}
+#live .ops{margin-top:7px;gap:7px}#live .ops button{min-height:44px}
+#live .end{position:sticky;bottom:0;z-index:3;box-shadow:0 0 0 4px #f2f7fb;margin-top:8px}
+#live .end:active{color:#132944}
+#recent .row button{flex:1;font-size:13px}
+#recent h1{white-space:nowrap}#recent .entry span{min-width:0;overflow-wrap:anywhere}
+#recent .entry small{line-height:1.9}#recent .entry svg{flex-shrink:0}
+#recent .entry{gap:8px}#recent .entry b{unicode-bidi:plaintext}
+#recent p{margin:7px 0;text-align:left;font-size:13px}
+#pager{justify-content:center}#historyCount{text-align:center;font-size:13px;color:#4b6178;min-width:92px}
+#historyInfo:empty{display:none}#historyInfo{padding:9px;background:#fff0da;border-radius:12px}
+#recent button:disabled{opacity:.35}
+#mode,#port{font-size:14px}
+
+.idcard{display:flex;align-items:center;gap:16px;background:#123665;color:white;border-radius:20px;padding:20px;margin-bottom:18px}
+.idcard b{font-size:20px;overflow-wrap:anywhere}#lineState{color:#c8dcff;font-size:13px}
+#initial{min-width:58px;height:58px;display:grid;place-items:center;border:2px solid #61dace;border-radius:50%;font-size:21px}
+#menu{background:white;border-radius:20px;border:1px solid #e3ebf4;overflow:hidden}
+#menu button,.switch{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border-radius:0;border-bottom:1px solid #edf2f7;text-align:left;font-size:15px}
+#menu button:last-child{border:none}#menu span{flex:1}#menu svg,.backbtn{color:#145fe2}#menu em{font:24px Arial;color:#8193a9}
+.switch{justify-content:space-between;background:white;border-radius:12px;margin:5px 0}
+.switch input[type=checkbox]{appearance:none;width:44px;height:26px;flex-shrink:0;background:#bdcada;border-radius:32px;position:relative}
+.switch input:checked{background:#1067df}.switch input:after{content:'';position:absolute;width:20px;height:20px;background:white;border-radius:50%;top:3px;left:3px}
+.switch input:checked:after{left:21px}.switch input:disabled{opacity:.4}
+.backbtn+h1{margin-top:1px}#volumeOptions label{margin:15px 0}#volumeOptions input{width:100%;direction:ltr;accent-color:#1264e9}
+.hash{font:13px monospace;overflow-wrap:anywhere;padding:12px;color:#304871;user-select:text}
+header{gap:5px}#language{font:600 13px system-ui;direction:ltr;min-height:38px;height:38px;flex:0 0 83px;width:83px;padding:0 3px;color:#164565;border:1px solid #b5ccda;background:white;border-radius:12px;margin:0}#badge{min-width:0;max-width:40%;white-space:normal;line-height:1.3;padding:5px 6px;font-size:12px}nav button{min-width:0;line-height:1.3;overflow-wrap:anywhere}nav span{padding-inline:4px}button,.row>*{overflow-wrap:anywhere;min-width:0}select{max-width:100%}header .flex{gap:4px}header b{white-space:nowrap}
+ @media(max-width:355px){#brand{font-size:21px;gap:4px}header{padding-inline:5px}header svg{max-width:21px}#language{flex-basis:76px;font-size:12px}nav button{font-size:10px}}
+ .locale{display:grid;place-items:center;position:relative;color:#164565;background:white;border:1px solid #b5ccda;border-radius:12px;font:600 13px/1.4 v,Arial,sans-serif;flex:0 0 84px;height:40px;margin:0;padding:0;white-space:nowrap}.locale #language{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.locale:focus-within{outline:2px solid #1164e9}@media(max-width:355px){.locale{font-size:12px;flex-basis:74px}} </style>
+<body><div id="app">
+<header><div id="brand"><i data-ico="phone"></i>Qsip</div><label class="locale" dir="ltr"><span>Deutsch ▾</span><select id="language" aria-label="Language" onchange="switchLocale(this)"><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="de" selected>Deutsch</option><option value="zh">简体中文</option><option value="ru">Русский</option><option value="fa">فارسی</option></select></label><button id="badge" onclick="show('settings')">Konto hinzufügen</button></header>
+<main>
+<section id="dial"><div class="linebar" id="outgoing" hidden></div>
+<input id="display" inputmode="none" readonly placeholder="Nummer eingeben" aria-label="Zielnummer">
+<div id="grid"></div>
+<div id="tools"><button aria-label="Kontakt speichern" data-ico="add" onclick="addPerson()"></button><button id="go" aria-label="Anrufen" data-ico="phone" onclick="dialNow()"></button><button id="erase" aria-label="Ziffer löschen" data-ico="erase" onclick="writeNumber(number.slice(0,-1))"></button></div>
+</section>
+<section id="recent" hidden><div class="row"><h1>Letzte Anrufe</h1><button onclick="clearLog()">Leeren</button></div><div class="row"><button class="soft" onclick="importPhone()">Vom Gerät importieren</button><button class="soft" onclick="SIP.history('xml','',0)">XML importieren</button></div>
+<p id="historyInfo"></p><input type="search" id="search" style="direction:ltr" placeholder="Name oder Nummer" oninput="historyPage(0)">
+<div id="pager" class="row"><button id="prior" onclick="historyPage(skip-60)">Neuer</button><span id="historyCount"></span><button id="later" onclick="historyPage(skip+60)">Älter</button></div>
+<div id="logs"></div><button class="soft" onclick="SIP.open('history')">Telefon öffnen</button></section>
+<section id="people" hidden><div class="row"><h1>Qsip-Kontakte</h1><button data-ico="add" aria-label="Neu" onclick="addPerson()"></button></div><button class="soft" onclick="SIP.open('contact')">Aus Telefonbuch wählen</button><div id="book"></div></section>
+<section id="edit" hidden><h1>Kontakt</h1><label>Name<input id="person" maxlength="48" style="direction:ltr"></label><label>Nummer oder Nebenstelle<input id="personNum" inputmode="numeric"></label><button class="primary" onclick="savePerson()">Speichern</button><button class="red" onclick="show('people')">Abbrechen</button></section>
+<section id="hub" hidden>
+<h1>Optionen</h1>
+<div class="idcard"><div id="initial">Q</div><div><b id="titleName">Qsip</b><div id="lineState">Kein Konto online</div></div></div>
+<div id="menu"></div>
+</section>
+<section id="security" hidden>
+<h1>Geräte- und Serversicherheit</h1>
+<div class="panel" id="trust"></div>
+<p>Privater Schlüssel bleibt lokal. Antrag enthält nur öffentlichen Schlüssel und Signatur. Admin muss Zertifikat ausstellen und Server einrichten.</p>
+<button class="primary" onclick="SIP.device('request')">Zertifikatsantrag speichern</button>
+<div class="hash" dir="ltr" id="finger"></div>
+<button class="soft" onclick="SIP.device('install')">Bestätigtes Profil installieren</button>
+<p>Fingerabdruck mit Admin prüfen. Installation meldet alle Konten ab. Nur bestätigter Server mit TLS und verschlüsseltem Ton erlaubt.</p>
+<label class="switch">Altes UDP und TCP erlauben<input type="checkbox" id="legacy"></label>
+<p>Nur für private Netztests bis zum Beenden. Konto trennen, um bestehende Verbindung zu schließen.</p>
+</section>
+<section id="calling" hidden><h1>Anrufe und Wahl</h1>
+<div id="dndGroup"></div>
+<label>Lokaler Anzeigename<input id="aliasName" data-pref maxlength="32"></label>
+<label>Mailboxnummer<input data-pref id="voicemail" type="tel" placeholder="*97"></label>
+<button class="soft" onclick="mail()">Mailbox anrufen</button>
+<label>Amtspräfix<input data-pref id="prefix" type="tel" placeholder="z. B. 9"></label>
+<label>Mindestlänge für Präfix<input data-pref id="minDigits" type="number" min="4" max="25" value="10"></label>
+<label>Weiterleitung (SIP 302)<input data-pref id="divert" type="tel" placeholder="Leer deaktiviert"></label>
+<p>Anlagenunterstützung und erlaubtes Ziel nötig. Nicht stören hat Vorrang.</p>
+<label>Nummernabgleich<select data-pref id="match"><option value="0">Exakt</option><option value="7">Letzte 7 Ziffern</option><option value="9">Letzte 9 Ziffern</option><option value="10">Letzte 10 Ziffern</option></select></label>
+</section>
+<section id="audioPrefs" hidden><h1>Audio und Codecs</h1>
+<div id="soundOptions"></div>
+<div id="volumeOptions"></div>
+<div id="codecPick"></div>
+<p>Codec gilt für gewähltes Konto. Für Audio und SIP neu verbinden. Verarbeitung je nach Gerät und Codec.</p>
+<button class="primary" onclick="show('settings')">Zum Konto</button>
+</section>
+<section id="advanced" hidden><h1>Erweitert</h1><button type="button" class="soft" id="alerts" style="width:100%;background:#e2eff8;color:#163e5d;margin:8px 0" onclick="SIP.alerts()">Benachrichtigungen und Updates</button>
+<div id="sipOptions"></div>
+<div id="networkPick"></div>
+<p>PRACK nur bei kompatiblen Servern erzwingen. Vor Annahme ist die Gegenseite hörbar, das Mikro bleibt stumm.</p>
+<button class="soft" onclick="show('settings')">Im Konto neu verbinden</button>
+<button class="soft" onclick="SIP.device('notifications')">Anrufbenachrichtigungen</button>
+<p>Lokale Hinweise nur bei laufender Telefonie. App für Anrufe offen lassen.</p>
+</section>
+<section id="recPrefs" hidden><h1>Aufnahme und Aufbewahrung</h1>
+<label class="switch">Automatisch bis zum Beenden aufnehmen<input id="autoRec" type="checkbox"></label>
+<p>Nur Einzelgespräche mit vorheriger Zustimmung aller. Ende, Halten oder Stopp beendet Aufnahme. Keine automatische Meldung.</p>
+<label>Alte Aufnahmen löschen<select id="retention"><option value="0">Nie</option><option value="7">Nach 7 Tagen</option><option value="30">Nach 30 Tagen</option><option value="90">Nach 90 Tagen</option></select></label>
+<p>Bereinigung beim Start und Speichern. Exporte bleiben erhalten.</p>
+<button class="soft" onclick="show('clips')">Dateien ansehen und sichern</button>
+</section>
+<section id="about" hidden><h1>Über Qsip</h1>
+<div class="panel">Qsip 0.7.0 • PJSIP 2.17 • ARM64</div>
+<p dir="ltr" style="text-align:center;font-weight:700;line-height:1.9">Entwickelt, um weltweit Monopole zu brechen</p>
+<button type="button" id="aboutContact" class="soft" onclick="SIP.device('contactNumber')">Kontakt <bdi dir="ltr" style="display:inline-block;margin-inline:6px;white-space:nowrap">+989122272694</bdi></button>
+<p>Audiotest für vier SIP-Konten. Zugangsdaten und Zertifikatsschlüssel mit Android Keystore verschlüsselt gespeichert. Verlauf und Ton im App-Speicher ohne eigene Verschlüsselung.</p></section>
+<section id="settings" hidden>
+<h1>SIP-Konten</h1><div class="linebar" id="slots"></div><p id="target"></p>
+<div id="diagnostic" class="panel">Issabel-Zugang eingeben.</div>
+<form id="account" autocomplete="off">
+<button class="soft" type="button" onclick="setUDP()">PortSIP-Vorgabe • UDP</button>
+<label>SIP-Server oder Adresse<input id="host" placeholder="201@pbx.example.com" onchange="parseAddress(false)"  autocapitalize="none" spellcheck="false" required></label>
+<div class="row"><label>Transport<select id="mode" onchange="protocol()"><option>TLS + SRTP</option><option>UDP</option><option>TCP</option></select></label>
+<label>SIP-Port<input inputmode="numeric" id="port" value="5061" required></label></div>
+<div id="risk" class="panel warn" hidden>Unverschlüsselt. Privates Netz oder VPN nutzen.<label><input type="checkbox" id="privateNet"> Unverschlüsselte Verbindung akzeptieren</label></div>
+<label>Nebenstelle<input id="ext" inputmode="numeric" placeholder="201"></label>
+<label>Passwort<input type="password" id="pass" required autocomplete="off"></label>
+<label><input type="checkbox" id="save"> Sicher speichern und per TLS automatisch verbinden</label>
+<button id="join" class="primary">Mit Issabel verbinden</button>
+<h2>Weitere Optionen</h2>
+<div class="row"><label>RTP-Startport<input inputmode="numeric" id="rtp" value="10000"></label><label>Registrierung (Sek.)<input inputmode="numeric" id="expires" value="300"></label></div>
+<label>Anmeldename<input id="auth" placeholder="Standard ist Nebenstelle" autocapitalize="none"></label>
+<label>Codec-Priorität<select id="profile"><option>Auto • Opus</option><option>Geringe Bandbreite</option><option>Kompatibel • G.711</option><option>PCMA</option><option>PCMU</option><option>Opus</option><option>G.722</option><option>iLBC</option><option>GSM</option><option>Speex 16k</option></select></label>
+<p>Zum Anwenden neu verbinden. App für Anrufe offen lassen.</p>
+</form><button class="red" onclick="logout()">Trennen und entfernen</button>
+</section>
+<section id="clips" hidden><h1>Anrufaufnahmen</h1><p>Private WAV-Dateien vor Deinstallation exportieren.</p><div id="recordings"></div></section>
+<section id="live" hidden><h2 id="phase"></h2><strong id="caller"></strong><p id="duration" dir="ltr"></p>
+<button class="primary answer" id="answer" onclick="send('answer')">Annehmen</button>
+<div id="sound" hidden>
+<div class="row"><label for="rxgain">Mikro · Senden</label><output id="micro">100%</output></div>
+<div class="track"><i id="micMeter"></i></div>
+<input type="range" id="rxgain" min="0" max="200" value="100" step="5" oninput="setAudio()">
+<div class="row"><label for="txgain">Ton · Empfang</label><output id="speakerLevel">100%</output></div>
+<div class="track"><i id="speakerMeter"></i></div>
+<input type="range" id="txgain" min="0" max="200" value="100" step="5" oninput="setAudio()">
+</div><div class="ops" id="ops"><button id="mic" onclick="send('mic')"></button><button id="speaker" onclick="speaker()">Lautsprecher</button><button id="hold" onclick="send(state[5]?'resume':'hold')"></button><button onclick="send('merge')">Zusammenführen</button></div>
+<button id="record" hidden onclick="recordToggle()">Aufnehmen</button><div id="more"><h2>Code oder Nummer</h2><input id="digits" type="tel"><div class="ops"><button onclick="extra('tone')">Code senden</button><button onclick="extra('transfer')">Vermitteln</button><button onclick="extra('call')">Zweiter Anruf</button></div></div>
+<button class="primary end" onclick="send('end')">Alle beenden</button></section>
+</main>
+<nav><button data-tab="dial"><span data-ico="dial"></span>Wähltasten</button><button data-tab="recent"><span data-ico="clock"></span>Anrufe</button><button data-tab="people"><span data-ico="user"></span>Kontakte</button><button data-tab="clips"><span data-ico="wave"></span>Audio</button><button data-tab="hub"><span data-ico="settings"></span>Optionen</button></nav></div>
+<div id="feedback" role="status" hidden></div>
+<script>
+function switchLocale(el){
+ let code=el.value;el.value=document.documentElement.lang.split('-')[0]
+ if(code===el.value||!confirm('Sprache wechseln? Ungespeicherte Änderungen gehen verloren.'))return
+ if(!SIP.language(code))alert('Vor Sprachwechsel auflegen und Verbindung trennen.')
+}
+
+const $=id=>document.getElementById(id), txt=(id,t)=>$(id).textContent=t;
+const paths={wave:'M3 10v4m4-9v14m5-17v20m5-15v10m4-7v4',phone:'M6 3H3a1 1 0 0 0-1 1c0 9.9 8.1 18 18 18a1 1 0 0 0 1-1v-4l-5-2-2 2a16 16 0 0 1-7-7l2-2-2-5Z',add:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M19 8v6m-3-3h6M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0',erase:'M9 5H21V19H9L2 12Z M12 9l6 6m0-6-6 6',clock:'M3 12a9 9 0 1 0 9-9 9 9 0 0 0-9 9M12 7v5l4 2',user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2',settings:'M3 6h5m4 0h9M3 18h5m4 0h9M3 12h11m4 0h3M8 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M8 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0',dial:[5,12,19].map(x=>[5,12,19].map(y=>'M'+x+' '+y+'h.01').join('')).join('')};
+function icon(k){return '<svg viewBox="0 0 24 24"><path stroke-width="'+(k==='dial'?4:1.8)+'" d="'+paths[k]+'"/></svg>'}
+document.querySelectorAll('[data-ico]').forEach(e=>e.innerHTML=icon(e.dataset.ico));
+let number='',page='',online=false,state=[],since=0,attempt=false,sp=false,timer,last='',book=JSON.parse(localStorage.book||'{}'),logs=JSON.parse(localStorage.logs||'[]');
+function note(t){$('feedback').style.bottom=page==='live'?'auto':'86px';$('feedback').style.top=page==='live'?'4px':'auto';txt('feedback',t);$('feedback').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('feedback').hidden=true,3500)}
+function norm(s){return s.trim().replace(/[۰-۹٠-٩]/g,x=>String(x.charCodeAt(0)&15))}
+function writeNumber(n){number=n.slice(0,32);$('display').value=number;$('display').style.fontSize=number.length>13?'21px':'36px'}
+Array.from('123456789*0#').forEach((k,i)=>{let el=document.createElement('button');el.innerHTML=k+'<small>'+(['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ','','',''][i])+'</small>';el.onclick=()=>writeNumber(number+k);$('grid').appendChild(el)});
+$('erase').oncontextmenu=e=>{e.preventDefault();writeNumber('')};
+function show(p){
+ if(p==='hub'||pages[p]){clearTimeout(timer);$('feedback').hidden=true;}
+ if(state[2]&&p!=='live')return;
+ sectionSetup(p);page=p;document.querySelectorAll('section').forEach(e=>e.hidden=e.id!==p);
+ document.querySelectorAll('[data-tab]').forEach(e=>e.classList.toggle('on',e.dataset.tab===(pages[p]?'hub':p)));
+ document.querySelector('nav').hidden=p==='live';document.querySelector('main').scrollTop=0;
+ if(p==='live')$('feedback').hidden=true; if(p==='clips')SIP.recordings('list','');
+ else if(playing){SIP.recordings('stop',playing);playing=''}
+ if(p==='people'||p==='recent')list(p==='people');
+}
+function back(){if(page==='live')return true;if(page==='dial')return false;if(pages[page]){show('hub');return true}show('dial');return true}
+document.querySelectorAll('[data-tab]').forEach(e=>e.onclick=()=>show(e.dataset.tab));
+function addPerson(){$('person').value='';$('personNum').value=number;show('edit')}
+function savePerson(){let n=norm($('personNum').value),s=$('person').value.trim();if(!s||!/^\+?\d{1,32}$/.test(n))return note('Name und Nummer prüfen');book[n]=s;localStorage.book=JSON.stringify(book);show('people')}
+function list(contacts){
+ let box=$(contacts?'book':'logs');box.innerHTML='';
+ if(!contacts&&window.SIP&&SIP.history){historyPage(0);return}
+ let data=contacts?Object.keys(book).map(n=>({n})):logs;
+ if(!data.length)box.innerHTML='<p>'+(contacts?'Oben ersten Kontakt anlegen.':'Noch keine Anrufe.')+'</p>';
+ data.forEach(({n,t,dir,line,seconds})=>{let b=document.createElement('button');b.className='entry';b.innerHTML=icon(contacts?'user':'clock')+'<span><b></b><small></small></span>'+icon('phone');b.querySelector('b').textContent=book[n]||n;b.querySelector('small').textContent=t?[n,dir,line,seconds?seconds+' Sek.':'',new Date(t).toLocaleString('de')].filter(Boolean).join(' · '):n;b.onclick=()=>{writeNumber(n);show('dial')};box.appendChild(b)});
+}
+
+let skip=0;
+function historyPage(pos){skip=Math.max(0,pos);SIP.history('list',norm($('search').value),skip)}
+function historyMsg(msg){txt('historyInfo',msg)}
+function denied(){historyMsg('Zugriff verweigert. XML-Sicherung importieren.')}
+function importPhone(){
+ if(confirm('Gesamte verfügbare Liste in privaten Qsip-Speicher importieren?')){
+ historyMsg('Prüfen und lesen…');SIP.history('phone','',0)
+ }}
+function importDone(n,added,bad){
+ historyMsg('Gelesen '+n+' • neu '+added+' • doppelt '+(n-added-bad)+' • ungültig '+bad);
+ $('search').value='';historyPage(0)
+}
+function historyReady(pos,total,rows){
+ if(pos!==skip)return;
+ let box=$('logs');box.innerHTML='';
+ $('prior').disabled=pos===0;$('later').disabled=pos+rows.length>=total;
+ txt('historyCount',total?(pos+1)+' bis '+(pos+rows.length)+' von '+total:'Keine Anrufe');
+ for(let [t,n,sec,k,name,line] of rows){
+  let b=document.createElement('button');b.className='entry';
+  b.innerHTML=icon('clock')+'<span><b></b><small></small></span>'+icon('phone');
+  b.querySelector('b').textContent=book[n]||name||n;
+  b.querySelector('small').textContent=[(book[n]||name)?n:'',k,line,sec+' Sek.',new Date(t).toLocaleString('de')].filter(Boolean).join(' · ');
+  b.onclick=()=>{if(!/^\+?\d{1,32}$/.test(n))return note('Nicht wählbar');writeNumber(n);show('dial')};
+  box.appendChild(b)
+ }
+}
+function clearLog(){if(confirm('Nur lokalen Qsip-Verlauf löschen?')){
+ logs=[];localStorage.logs='[]';skip=0;$('search').value='';historyMsg('');SIP.history('clear','',0)
+}}
+function setUDP(){if(deviceProfile.host||!$('legacy').checked)return;$('mode').selectedIndex=1;protocol();$('rtp').value=10000;$('expires').value=300;parseAddress(false)}
+function parseAddress(report){
+ let raw=norm($('host').value).replace(/[\u200e\u200f\u202a-\u202e]/g,'');
+ let m=/^(?:(sips?):(?:\/\/)?)?(?:(\d{1,32})@)?([a-zA-Z0-9.-]+)(?::(\d{1,5}))?(?:;transport=(udp|tcp|tls))?$/i.exec(raw);
+ if(!m){if(report)note('201@pbx.example.com oder IP eingeben');return false}
+ let [,scheme,user,h,p,tr]=m;
+ if(scheme?.toLowerCase()==='sips'&&tr&&tr.toLowerCase()!=='tls'){note('TLS für sips nutzen');return false}
+ if(tr||scheme?.toLowerCase()==='sips'){
+  let i=['tls','udp','tcp'].indexOf((tr||'tls').toLowerCase());
+  if($('mode').selectedIndex!==i){$('mode').selectedIndex=i;protocol()}
+ }
+ if(user){if($('auth').value===$('ext').value)$('auth').value='';$('ext').value=user;}if(p)$('port').value=p;$('host').value=h;return true
+}
+function audioSample(v){
+ $('micMeter').style.transform='scaleX('+((v>>>8)&255)/255+')';
+ $('speakerMeter').style.transform='scaleX('+(v&255)/255+')'
+}
+function setAudio(){
+ let mic=+$('rxgain').value,spk=+$('txgain').value;
+ txt('micro',mic+'%');txt('speakerLevel',spk+'%');
+ localStorage.mix=JSON.stringify([mic,spk]);if(window.SIP&&SIP.levels)SIP.levels(mic,spk)
+}
+if(localStorage.mix){let [mic,spk]=JSON.parse(localStorage.mix);$('rxgain').value=mic;$('txgain').value=spk;setAudio()}
+function protocol(){let m=$('mode').selectedIndex;$('port').value=m?5060:5061;$('risk').hidden=!m;$('privateNet').checked=false}
+function send(c,a=''){SIP.send(c,a)}
+function speaker(){sp=!sp;send('speaker',sp?'1':'0');txt('speaker',sp?'Lautsprecher aus':'Lautsprecher')}
+function extra(c){let d=norm($('digits').value);if(!d)return note('Nummer oder Code eingeben');if(c==='call'&&!confirm('Beide hören Sie. Weiter?'))return;send(c,d);$('digits').value=''}
+function dialNow(){if(!online){show('settings');return}if(!number&&logs.length)return writeNumber(logs[0].n);if(!/^\+?\d+$/.test(number))return note('Ziel eingeben. * und # nur für Gesprächscodes.');let dst=options.prefix&&number.length>=(+options.minDigits||10)&&!number.startsWith('+')?options.prefix+number:number;if(dst!==number&&!confirm('Wählen '+dst+' ?'))return;send('call',dst)}
+function message(s,kind,detail){txt('badge',s);$('badge').className=kind;txt('diagnostic',detail);$('diagnostic').className='panel '+(kind==='bad'?'warn':'')}
+
+let configs=[null,null,null,null],editing=0,activeLine=0,playing='',previousLines='',recentCall=null;
+function renderLines(){
+ let status=state[17]||[];
+ for(let key of ['slots','outgoing']){
+  let box=$(key);box.innerHTML='';
+  configs.forEach((o,i)=>{
+   if(key==='outgoing'&&(!o||status[i]===-1))return;
+   let b=document.createElement('button'),dot=document.createElement('i');
+   if(status[i]===200)dot.className='ready';
+   b.append(dot,document.createTextNode(o?o.ext+' · '+(i+1):'＋ '+(i+1)));
+   if((key==='slots'?editing:activeLine)===i)b.className='chosen';
+   b.onclick=()=>{if(key==='slots'){editLine(i);return}
+    if(status[i]!==200){show('settings');editLine(i);return}
+    online=false;send('select',String(i))};
+   box.appendChild(b)
+  });
+  if(key==='outgoing')box.hidden=box.childElementCount<2;
+ }
+ txt('target','Konto '+(editing+1)+(configs[editing]?'  •  '+configs[editing].host:'  • Neue Nebenstelle'))
+}
+function editLine(i){
+ editing=i;$('account').reset();$('risk').hidden=true;
+ let o=configs[i];
+ if(o){
+  for(let k of ['host','port','ext','pass','auth'])$(k).value=o[k];
+  $('rtp').value=o.rtp||10000;$('expires').value=o.expires||300;$('mode').selectedIndex=o.mode;$('profile').selectedIndex=o.profile;$('save').checked=o.save;$('risk').hidden=!o.mode;
+ }
+ enforce();renderLines()
+}
+function restore(raw){
+ let o=JSON.parse(raw);configs[o.slot]=o;editLine(o.slot);
+ if(!o.mode)connect();else note('UDP unter Sicherheit aktivieren')
+}
+function picked(name,num){
+ let n=norm(num||'').replace(/[^+0-9]/g,'');
+ if(!/^\+?\d{1,32}$/.test(n))return note('Ungültige Nummer');
+ writeNumber(n);addPerson();$('person').value=name||n;
+}
+function recordToggle(){
+ autoAttempt=true;
+ if(state[16])return send('finish');
+ if(confirm('Alle informieren. Stimmen alle der Aufnahme zu?'))send('record')
+}
+function stopped(){playing='';if(page==='clips')SIP.recordings('list','')}
+function filesReady(data){
+ let box=$('recordings');box.innerHTML='';
+ if(!data.length)box.textContent='Keine Aufnahmen.';
+ data.sort((a,b)=>b[1]-a[1]).forEach(([name,t,size])=>{
+  let item=document.createElement('div');item.className='clip';
+  item.textContent=new Date(t).toLocaleString('de')+'  •  '+(size/1048576).toFixed(2)+' MB';
+  let row=document.createElement('div');row.className='row';item.appendChild(row);
+  for(let [label,op] of [[playing===name?'Stopp':'Abspielen',playing===name?'stop':'play'],['Speichern unter…','export'],['Löschen','delete']]){
+   let b=document.createElement('button');b.textContent=label;
+   b.onclick=()=>{
+    if(op==='delete'&&!confirm('Datei aus App löschen?'))return;
+    SIP.recordings(op,name);
+    if(op!=='export'){playing=op==='play'?name:'';if(op!=='delete')filesReady(data)}
+   };row.append(b)
+  }box.append(item)
+ })
+}
+function connect(){
+ if(!parseAddress(true))return;
+ let val=id=>norm($(id).value),o={rtp:Number(val('rtp')),expires:Number(val('expires')),slot:editing,host:val('host'),port:Number(val('port')),ext:val('ext'),pass:$('pass').value,auth:val('auth')||val('ext'),profile:$('profile').selectedIndex,mode:$('mode').selectedIndex,save:$('save').checked};
+ if(!/^[a-zA-Z0-9.-]+$/.test(o.host))return note('Domain oder IP ohne Präfix und Port');
+ if(!Number.isInteger(o.rtp)||o.rtp%2||o.rtp<1024||o.rtp>65200)return note('Gerader RTP-Port 1024 bis 65200');
+ if(!Number.isInteger(o.expires)||o.expires<60||o.expires>3600)return note('Registrierung 60–3600 Sekunden');
+ if(!Number.isInteger(o.port)||o.port<1||o.port>65535)return note('Gültigen Port eingeben');
+ if(!/^\d{1,32}$/.test(o.ext)||!o.pass)return note('Nebenstelle und Passwort prüfen');
+ if(o.mode&&(deviceProfile.host||!$('legacy').checked))return note('Alter Zugang deaktiviert');
+ if(o.mode&&!$('privateNet').checked)return note('Warnung zur fehlenden Verschlüsselung prüfen');
+ if(configs.some((v,i)=>i!==editing&&v&&v.ext===o.ext&&v.host.toLowerCase()===o.host.toLowerCase()&&v.port===o.port))return note('Nebenstelle bereits vorhanden');configs[editing]=o;activeLine=editing;renderLines();attempt=true;online=false;since=Date.now();last=o.ext;$('join').disabled=true;message('Verbindungsaufbau','','Warte auf Server…');SIP.connect(JSON.stringify(o))
+}
+$('account').onsubmit=e=>{e.preventDefault();connect()};
+function result(r){$('join').disabled=false;if(r){attempt=false;message('Verbindung fehlgeschlagen','bad',r===-20?'Geräte- oder Serverzertifikat ungültig':r===-21?'Nur bestätigter Server und Port':r===-12?'Nebenstelle bereits registriert':r===-88?'Mikrofon in Android erlauben.':'Start fehlgeschlagen • '+r+' • Port, Codec und Adresse prüfen.');show('settings')}}
+function logout(){if(!configs[editing])return;if(confirm('Konto löschen?')){
+ if(!state[17]||state[17][editing]===-1){SIP.send('forget',String(editing));removed(editing)}
+ else send('remove',String(editing))
+}}
+function removed(i){configs[i]=null;editLine(i);if(!configs.some(Boolean))offline();renderLines()}
+function offline(){online=attempt=false;state=[];message('Konto hinzufügen','','Konto getrennt.')}
+function syncPhone(a){
+ if(!a.length)return;
+ let [code,err,n,ring,active,held,mute,sec,end,remote,codec,why,expiry]=a;
+ let before=state[2];state=a;
+ if(a.length>17){
+ activeLine=a[13];last=configs[activeLine]?.ext||'';
+ let key=JSON.stringify([activeLine,a[17]]);
+ if(previousLines!==key){previousLines=key;renderLines()}
+ }
+ let ok=code===200&&!err&&expiry!==0;
+ if(ok){message('Nebenstelle '+last,'ok','Nebenstelle '+last+' Online • SIP 200');if(attempt){attempt=false;show('dial');$('feedback').hidden=true}}
+ else if(code>=300||err||Date.now()-since>14000){
+ let cause=({401:'Zugangsdaten prüfen',403:'Server verweigert Zugriff',404:'Nebenstelle fehlt',408:'Keine Serverantwort',503:'Dienst nicht verfügbar',423:'Registrierungsdauer erhöhen',407:'Proxy-Zugang prüfen'})[code]||'Adresse, Port, Transport und Zertifikat prüfen';
+ message('Verbindung fehlgeschlagen','bad',cause+'  •  '+(configs[activeLine]?['TLS','UDP','TCP'][configs[activeLine].mode]+' '+configs[activeLine].port+'  •  ':'')+(code?'SIP '+code:'Zeitlimit')+' '+(err?err+' '+why:''));if(attempt){attempt=false;show('settings')}
+ }
+ online=ok;
+ if(page==='hub')hubInfo();
+ if(n){
+ if(!before){autoAttempt=forwarded=false;show('live');setAudio();$('digits').value='';recentCall={n:remote||'Unbekannt',t:Date.now(),line:configs[a[14]]?.ext||last,dir:a[15]?'Verpasst':'Ausgehend',seconds:0}}
+ if(recentCall){recentCall.seconds=Math.max(recentCall.seconds,sec);if(active&&recentCall.dir==='Verpasst')recentCall.dir='Eingehend'}
+ if(ring&&!forwarded&&n===1&&options.divert&&!$('dnd').checked&&options.divert!==remote){forwarded=true;send('forward',options.divert)}
+ if(active&&n===1&&!held&&!a[16]&&!autoAttempt&&$('autoRec').checked){autoAttempt=true;send('record')}
+ $('sound').hidden=!active; $('record').hidden=!a[16]&&(!active||held||n!==1);
+ $('record').className=a[16]?'recording':'';txt('record',a[16]?'Aufnahme • Stoppen und sichern':'Aufnehmen');
+ txt('caller',findName(remote)||'Unbekannt');txt('phase',ring?'Eingehender Anruf':held?'Gehalten':active?'Gespräch':'Wähle…');
+ txt('duration',(configs[a[14]]?.ext||last)+'   /   '+Math.floor(sec/60)+':'+('0'+sec%60).slice(-2)+'   '+codec);
+ $('answer').hidden=!ring;$('ops').hidden=$('more').hidden=!active;txt('mic',mute?'Ton an':'Stumm');txt('hold',held?'Fortsetzen':'Halten');
+ }else if(before){if(recentCall){if(SIP.history){SIP.history('add',JSON.stringify(recentCall),0);logs=[recentCall]}else logs.unshift(recentCall);recentCall=null}show('dial');sp=false;txt('speaker','Lautsprecher');note(end>=400?'Beendet • SIP '+end:'Beendet')}
+}
+let deviceProfile={},autoAttempt=false,forwarded=false;
+let options=JSON.parse(localStorage.options||'{}');
+const pages={settings:['SIP-Konten','user'],security:['Geräte- und Serversicherheit','shield'],calling:['Anrufe und Wahl','phone'],audioPrefs:['Audio und Codecs','wave'],advanced:['Erweitert','settings'],recPrefs:['Aufnahme und Aufbewahrung','record'],about:['Über Qsip','info']};
+paths.shield='M12 2L3 6v6q0 6 9 10 9-4 9-10V6Z M8 12l3 3 5-6';paths.record='M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0';paths.info='M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v5m0-9v.5';
+for(const [p,[title,k]] of Object.entries(pages)){
+ let btn=document.createElement('button');btn.innerHTML=icon(k)+'<span>'+title+'</span><em>‹</em>';btn.onclick=()=>show(p);btn.id='open_'+p;$('menu').append(btn);
+ let backBtn=document.createElement('button');backBtn.textContent='‹ Optionen';backBtn.className='backbtn';backBtn.onclick=()=>show('hub');$(p).prepend(backBtn)
+}
+const switches=[
+ ['soundOptions','echo',1,'Echounterdrückung',true],['soundOptions','noise',2,'Rauschunterdrückung'],['soundOptions','agc',4,'Automatische Verstärkung'],['soundOptions','vad',8,'Stilleerkennung'],['soundOptions','cng',16,'Komfortrauschen'],
+ ['dndGroup','dnd',32,'Nicht stören'],['sipOptions','prack',64,'PRACK / 100rel erzwingen'],['sipOptions','passive',128,'Passiver Sitzungstimer'],['sipOptions','early',256,'Audio vor Annahme']];
+function applyOptions(){
+ if(!$('echo').checked)$('noise').checked=false
+ for(let id of ['noise'])$(id).disabled=!$('echo').checked;
+ options.flags=switches.reduce((m,[group,id,bit])=>m|($(id).checked?bit:0),0);
+ localStorage.options=JSON.stringify(options);
+ if(window.SIP&&SIP.options)SIP.options(options.flags,+$('retention').value)
+}
+for(let [g,id,bit,label,def] of switches){
+ let e=document.createElement('label');e.className='switch';e.innerHTML=label+'<input type="checkbox" id="'+id+'">';$(g).append(e);
+ $(id).checked=options.flags==null?!!def:!!(options.flags&bit);$(id).onchange=applyOptions
+}
+for(let el of document.querySelectorAll('[data-pref]')){
+ el.value=options[el.id]??el.value;
+ el.onchange=()=>{
+  let v=norm(el.value);
+  if(el.id==='divert'&&v&&(!/^\d{1,16}$/.test(v)||configs.some(c=>c&&c.ext===v)||!confirm('Alle Anrufe an '+v+' weiterleiten?')))v='';
+  if(el.id==='prefix'&&!/^\d{0,6}$/.test(v))v='';
+  if(el.id==='minDigits')v=String(Math.min(25,Math.max(4,+v||10)));
+  if(el.id==='voicemail'&&!/^\*?\d{0,24}$/.test(v))v='';
+  options[el.id]=el.value=v;applyOptions()
+ }
+}
+$('retention').value=options.days||'0';
+$('retention').onchange=()=>{
+ if(+$('retention').value&&!confirm('Ältere Aufnahmen jetzt und künftig löschen?')){$('retention').value=options.days||'0';return}
+ options.days=$('retention').value;applyOptions()
+};
+$('autoRec').onchange=()=>{if($('autoRec').checked&&!confirm('Vorherige Zustimmung aller für alle Gespräche dieser Sitzung vorhanden?'))$('autoRec').checked=false};
+$('legacy').onchange=()=>{if($('legacy').checked&&!confirm('Unverschlüsselt nur für private Netztests zulassen?'))$('legacy').checked=false;enforce()};
+function enforce(){
+ let locked=!!deviceProfile.host, block=locked||!$('legacy').checked;
+ $('legacy').disabled=locked;
+ $('mode').options[1].disabled=$('mode').options[2].disabled=block;
+ $('mode').disabled=$('host').readOnly=$('port').readOnly=locked;
+ $('account').querySelector('.soft').hidden=block;
+ if(block&&$('mode').selectedIndex){$('mode').selectedIndex=0;protocol()}else if(!block&&configs[editing]?.mode&&$('host').value===configs[editing].host){$('mode').selectedIndex=configs[editing].mode;protocol();$('port').value=configs[editing].port}
+ if(locked){$('host').value=deviceProfile.host;$('port').value=deviceProfile.port;$('risk').hidden=true;if(!$('ext').value)$('ext').value=deviceProfile.ext}
+}
+function identityView(d){
+ deviceProfile=d;
+ txt('finger',d.fingerprint||'');
+ txt('trust',d.host?('Geräteprofil • '+d.host+' • '+(d.until?'Gültig bis '+new Date(d.until).toLocaleDateString('de'):'Erneuerung erforderlich')):'Kein Gerätezertifikat. Standard TLS und SRTP. Nur der Server wird per Zertifikat geprüft.');
+ enforce()
+}
+function applyImport(){configs=[null,null,null,null];offline();editLine(0);enforce();show('settings');note('Profil installiert. Passwort eingeben.')}
+function hubInfo(){
+ let name=options.aliasName||last||'Qsip';txt('titleName',name);txt('initial',name.length<=4?name:name.slice(0,2));txt('lineState',online?('Nebenstelle '+last+' • '+(deviceProfile.host?'Geräteprofil':configs[activeLine]?.mode?'Unverschlüsselt':'TLS und SRTP')):'Konto offline')
+}
+function findName(n){
+ if(book[n])return book[n];let len=+options.match||0;if(!len||n.length<len)return n;
+ let keys=Object.keys(book).filter(k=>k.slice(-len)===n.slice(-len));return keys.length===1?book[keys[0]]:n
+}
+function mail(){if(!online)return note('Erst Nebenstelle verbinden');if(!options.voicemail)return note('Mailboxnummer eingeben');send('call',options.voicemail)}
+function volume(){
+ for(let [id,title] of [['rxgain','Mikrofon'],['txgain','Lautsprecher']]){
+  let label=document.createElement('label'),e=document.createElement('input');
+  e.type='range';e.min=0;e.max=200;e.step=5;e.id=id+'pref';e.value=$(id).value;
+  let out=document.createElement('b');label.append(title+'  ',out,e);$('volumeOptions').append(label);
+  e.oninput=()=>{$(id).value=e.value;out.textContent=e.value+'%';setAudio()};out.textContent=e.value+'%'
+ }
+}
+function sectionSetup(p){
+ if(p==='hub')hubInfo();
+ if(p==='settings')enforce();
+ if(p==='audioPrefs'){
+  $('codecPick').append($('profile').closest('label'));
+  for(let id of ['rxgain','txgain']){let e=$(id+'pref');e.value=$(id).value;e.parentNode.querySelector('b').textContent=e.value+'%'}
+ }
+ if(p==='advanced')$('networkPick').append($('rtp').closest('.row'));
+ if(p==='settings'){let x=$('account').querySelector('h2');x.after($('rtp').closest('.row'));$('account').querySelector('p').before($('profile').closest('label'))}
+}
+volume();applyOptions();identityView({});
+
+renderLines();show('dial');if(window.SIP)SIP.init();
+</script></body></html>

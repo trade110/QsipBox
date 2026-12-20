@@ -29,6 +29,6 @@ final class LocalRoom{
    SSLContext ctx=SSLContext.getInstance("TLS");ctx.init(new KeyManager[]{keys},null,null);
    room.pin=Room.fingerprint(cert);
    if(!room.stopped)room.serve(ctx,ip,a,b);
-  }catch(Exception e){room.issue="ساخت کلید ارتباط داخلی ممکن نشد";}
+  }catch(Exception e){room.issue=Lang.t("ساخت کلید ارتباط داخلی ممکن نشد");}
  }
 }

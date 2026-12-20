@@ -18,6 +18,10 @@ final class Room {
  volatile Socket connecting;
  final Map<String,Link> links=new ConcurrentHashMap<>();
  final BlockingQueue<String> inbox=new ArrayBlockingQueue<>(100);
+ volatile java.util.function.Consumer<String> arrival;
+ void deliver(String msg){
+  if(!stopped&&inbox.offer(msg)&&arrival!=null)arrival.accept(msg);
+ }
  final Semaphore cap=new Semaphore(6);
  Room(String id){me=id;}
  static String fingerprint(X509Certificate cert)throws GeneralSecurityException{
@@ -53,7 +57,7 @@ final class Room {
     if(msg.length()>19000||msg.length()<4)break;
     if(me.equals("200"))forward(id,msg.substring(0,3),msg.substring(3));
     else if(msg.startsWith("000"))online=msg.substring(3);
-    else inbox.offer(msg);
+    else deliver(msg);
    }
   }
  }
@@ -64,7 +68,7 @@ final class Room {
  }
  void forward(String from,String to,String data){
   if(from.equals(to)||!to.matches("20[012]"))return;
-  if(to.equals(me)){inbox.offer(from+data);return;}
+  if(to.equals(me)){deliver(from+data);return;}
   Link l=links.get(to);if(l!=null)l.send(from+data);
  }
  synchronized void presence(){

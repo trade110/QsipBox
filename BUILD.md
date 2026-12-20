@@ -1,6 +1,6 @@
 ## Build and tests
 
-GPL v2, see COPYING. Third party terms are included in the corresponding source archives and assets/OFL.txt. No signing key is included. Use a clean Linux x86_64 build directory with JDK 21.0.2, Android build tools 35 (directory android-15, including core-lambda-stubs.jar), platform android-35 and android-ndk-r27c. Install GNU make, Perl, a host C toolchain, zip and development libraries for OpenSSL. Use a private working directory. The packaging script generates a disposable test signing key. Never use that key for production.
+GPL v2, see COPYING. Third party terms are included in the corresponding source archives and assets/OFL.txt. No signing key is included. Use a clean Linux x86_64 build directory with JDK 21.0.2, Android build tools 35 (directory android-15, including core-lambda-stubs.jar), platform android-35 and android-ndk-r27c. Install GNU make, Perl, a host C toolchain, zip and development libraries for OpenSSL. Use a private working directory. Set QSIP_KEY and QSIP_PASS_FILE to paths outside the repository for your own keystore and password file. Never commit these files.
 
 ```sh
 bash vendor-src/fetch.sh
@@ -30,3 +30,7 @@ python3 examples/pairing_demo.py
 ```
 
 The interoperability harness uses local UDP 5098 and a synthetic extension password. It checks SIP state and negotiated codecs, not microphone or speaker output. Keep test ports isolated from production. Use an up-to-date Android System WebView and a physical arm64 device to check incoming calls, camera permissions, reconnect and audio routing before deployment. Publishing source does not ensure that a lab APK will pass device or distribution checks.
+
+### Plus builds
+
+The root project builds Box. The softphone sources live under mobile/. Both builds share the vendor archives. Run vendor-src/fetch.sh and copy the three verified archives to mobile/vendor-src before building the softphone. For packaging only, BASE_APK may point to an existing trusted baseline APK with the same ABI and unchanged native code. These test packages reuse the ARM64 libraries from Qsip 0.5.0 and Qsip Box 0.2.0. The signing credentials are external. Use the same package ID and signing certificate for every update, increment versionCode and set versionName. Publish both APKs, downloads/SHA256SUMS and updates.json together. Clients request only updates.json, compare their own installed package and version code, and open the fixed GitHub downloads page. Never embed private credentials in an APK.

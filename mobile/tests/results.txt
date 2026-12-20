@@ -1,0 +1,43 @@
+0 0 opus TLS + SRTP | WAV remote 500Hz, local 800Hz amplitudes 5327 3488
+3 0 PCMA TLS + SRTP | WAV remote 500Hz, local 800Hz amplitudes 5410 3495
+4 0 PCMU TLS + SRTP | WAV remote 500Hz, local 800Hz amplitudes 5349 3495
+6 0 G722 TLS + SRTP | WAV remote 500Hz, local 800Hz amplitudes 5295 3489
+1 5 opus TLS + SRTP | WAV remote 500Hz, local 800Hz amplitudes 5327 3488
+2 2 PCMA TLS + SRTP | WAV remote 500Hz, local 800Hz amplitudes 5287 3495
+7 0 iLBC TLS + SRTP | WAV remote 500Hz, local 800Hz amplitudes 4910 3489
+8 0 GSM TLS + SRTP | WAV remote 500Hz, local 800Hz amplitudes 5291 3495
+9 0 speex TLS + SRTP | WAV remote 500Hz, local 800Hz amplitudes 5400 3484
+codec mismatch no active stream
+untrusted TLS no active stream
+TLS 42947 200 PASS
+TLS 54663 403 PASS
+UDP 60847 200 PASS
+UDP 37926 403 PASS
+TCP 36763 200 PASS
+TCP 44347 403 PASS
+4 registrations, switch and removal passed
+wrong fingerprint refused
+PASS mTLS device registration and rejection of host change / UDP downgrade
+PASS client without device certificate rejected
+PASS revoked device rejected
+390 passed
+390 contacts, switch, recording, export controls passed
+390 SIP address, UDP profile, meter inputs, gain and 275-row paging passed
+security lock and setting flags PASS 390
+320 passed
+320 contacts, switch, recording, export controls passed
+320 SIP address, UDP profile, meter inputs, gain and 275-row paging passed
+security lock and setting flags PASS 320
+360 passed
+360 contacts, switch, recording, export controls passed
+360 SIP address, UDP profile, meter inputs, gain and 275-row paging passed
+security lock and setting flags PASS 360
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+6c080f11214eeb920d1c77451ee4b78ad96621f97986835e1b8658e7dc2b89e0  ../../Qsip-0.5.0.apk

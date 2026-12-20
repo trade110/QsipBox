@@ -1,0 +1,4 @@
+#undef PJSUA_MAX_CALLS
+#define PJSUA_MAX_CALLS 8
+#undef PJSUA_MAX_ACC
+#define PJSUA_MAX_ACC 8

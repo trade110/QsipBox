@@ -1,0 +1,21 @@
+#include <jni.h>
+#include "pbx.h"
+#define F(n) Java_ir_qsip_box_Router_##n
+JNIEXPORT jint JNICALL F(boot)(JNIEnv*e,jobject self,jobjectArray args,jint prefix,jint port,jint dst,jboolean out){
+ const char *a[8];jstring v[8];
+ for(int i=0;i<8;i++){v[i]=(*e)->GetObjectArrayElement(e,args,i);a[i]=(*e)->GetStringUTFChars(e,v[i],NULL);}
+ int rc=pb_start(a[0],prefix,a[1],a[2],a[3],a[4],port,a[5],a[6],a[7],dst,out);
+ for(int i=0;i<8;i++)(*e)->ReleaseStringUTFChars(e,v[i],a[i]);
+ return rc;
+}
+JNIEXPORT void JNICALL F(tick)(JNIEnv*e,jobject s){pb_tick();}
+JNIEXPORT jstring JNICALL F(info)(JNIEnv*e,jobject s){return (*e)->NewStringUTF(e,pb_info());}
+JNIEXPORT jint JNICALL F(act)(JNIEnv*e,jobject s,jstring cmd){const char *c=(*e)->GetStringUTFChars(e,cmd,NULL);int r=pb_action(c);(*e)->ReleaseStringUTFChars(e,cmd,c);return r;}
+JNIEXPORT void JNICALL F(shutdown)(JNIEnv*e,jobject s){pb_stop();}
+JNIEXPORT jint JNICALL F(addLine)(JNIEnv*e,jobject self,jint slot,jobjectArray args,jint port,jint dst,jboolean out){
+ const char *a[5];jstring v[5];
+ for(int i=0;i<5;i++){v[i]=(*e)->GetObjectArrayElement(e,args,i);a[i]=(*e)->GetStringUTFChars(e,v[i],NULL);}
+ int rc=pb_line(slot,a[0],a[1],port,a[2],a[3],a[4],dst,out);
+ for(int i=0;i<5;i++)(*e)->ReleaseStringUTFChars(e,v[i],a[i]);
+ return rc;
+}

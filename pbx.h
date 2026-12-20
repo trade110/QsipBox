@@ -1,0 +1,7 @@
+#pragma once
+int pb_start(const char*,int,const char*,const char*,const char*,const char*,int,const char*,const char*,const char*,int,int);
+void pb_stop(void);
+const char *pb_info(void);
+void pb_tick(void);
+int pb_action(const char*);
+int pb_line(int,const char*,const char*,int,const char*,const char*,const char*,int,int);

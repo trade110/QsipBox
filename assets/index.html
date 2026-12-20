@@ -1,0 +1,323 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;font-src data: 'self' file:;style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<style>
+@font-face{font-family:v;src:url(vazir.ttf)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:auto;background:#f2f6f5;color:#103437;font:15px/1.75 v,sans-serif;max-width:520px}main{padding:0 17px 102px}header,.row,nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:10px}header{height:70px}header b{font:bold 21px sans-serif;letter-spacing:-.8px}svg{fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;width:24px;height:24px;vertical-align:middle}h1,h2,p{margin:0}h1{font-size:23px}h2{font-size:17px;margin:16px 0 8px}small,p{color:#59716f;font-size:13px}article,details{background:white;border-radius:20px;padding:15px 17px;margin:10px 0;border:1px solid #e1eae7}article.hero{background:#103437;color:white;border:0;padding:20px;margin-top:0}.hero p,.hero small{color:#c4dbd8}.hero h1{margin:10px 0 0}.hero button{margin:18px 0 0;background:#a1f7bc;color:#103437}.hero button.stop,#end{background:#ffe5df;color:#a33122}.dot{display:inline-block;height:9px;width:9px;border-radius:20px;background:#93a9a7;margin-left:7px}.on{background:#42e997}.row{min-height:56px}.row+.row{border-top:1px solid #e7eeec}.tag,code{color:#096c58;background:#e3f7ef;padding:4px 10px;border-radius:10px;font-size:13px}.tag{font-weight:bold}code{direction:ltr;display:inline-block;user-select:text}button,input,select{width:100%;border:0;font:inherit;border-radius:14px;padding:11px 12px;min-height:48px}button{cursor:pointer;background:#116958;color:white;font-weight:bold}button:active{opacity:.68}button:disabled{opacity:.45}.light,nav button{color:#166657;background:#e2f4ec}nav{position:fixed;bottom:0;width:100%;max-width:520px;padding:9px 14px 12px;background:white;border-top:1px solid #e1eae7;z-index:3}nav button{color:#506968;font-size:13px;background:none;padding:6px}nav svg{display:block;margin:0 auto 2px}nav .sel{background:#def7ea;color:#075947}label{display:block;margin:12px 0 4px}input,select{background:#f2f6f5;color:#153936;outline-color:#13987f;font-size:16px}input{direction:ltr}input[type=checkbox]{accent-color:#087861;min-height:0;width:22px;height:22px;margin:0;flex-shrink:0}fieldset{padding:0;border:none;margin:0;min-width:0}summary{cursor:pointer;font-weight:bold}#error,.warn{background:#fff0db;color:#814408;border-radius:14px;padding:12px;margin:8px 0;font-size:13px}#error:empty,[hidden]{display:none!important}.center{text-align:center}#digits{font:30px sans-serif;text-align:center;background:none;min-width:0}#keys{display:grid;direction:ltr;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px auto;max-width:330px}#keys button{background:white;color:#103437;font:25px sans-serif;min-height:clamp(49px,8vh,76px);border:1px solid #dae8e3;border-radius:30px}#keys span{display:block;font:bold 10px sans-serif;color:#57817a;letter-spacing:2px}.tiny{width:auto}#who{font-size:36px;margin:25px 0}#phone{padding:30px 15px}#phase{color:#a1f7bc}#phone #answer{background:#a1f7bc}#phone #speaker{background:#265154;color:white}.muted{color:#687e7a}#conn{font-size:13px}.boxid{font:600 17px sans-serif;letter-spacing:1px}.delete{background:transparent;color:#a6382e;margin:6px 0}details .row{flex-wrap:wrap}#setup article:first-of-type{margin-top:12px}
+nav{gap:2px;padding-inline:4px}nav button{padding-inline:0;font-size:12px}#how{white-space:pre-line;line-height:2.2;color:#144741}#chatlog{height:clamp(145px,35vh,390px);overflow:auto;display:flex;flex-direction:column;gap:7px;padding:10px 0}#chatlog div{white-space:pre-wrap;overflow-wrap:anywhere;max-width:88%;background:#fff;padding:9px 13px;border-radius:18px 18px 4px 18px;align-self:flex-start}#chatlog .mine{align-self:flex-end;background:#c5f4d6;border-radius:18px 18px 18px 4px}#stage{position:relative;background:#103437;color:white;border-radius:18px;overflow:hidden;text-align:center;margin:12px 0;padding:10px}#remote,#still{width:100%;height:38vh;object-fit:contain}#near{position:absolute;width:25%;top:14px;right:12px;border-radius:12px;transform:scaleX(-1)}#stage button{font-size:13px}#hang{background:#ffd8d0;color:#802816}#pair code{overflow-wrap:anywhere;user-select:all;font:14px/1.8 monospace}#pair summary{cursor:pointer}#msg{background:white;direction:rtl}#social{padding:14px 0}#social select{background:white}#compose{margin-bottom:10px}#nchat.new{color:#b33}#nchat.new:after{content:' ●'}#more{padding:0;background:transparent;border:0}#trunk details{margin:12px 0;border-radius:12px;background:#f6f9f8}#trunk details input{background:white}#trunk label.row{margin:0}
+</style>
+<main><header><span class="tag" id=badge>داخلی ۲۰۰</span><div dir=ltr class=flex><svg style="color:#0e7561;width:31px;height:31px" viewBox="0 0 24 24"><path d="M12 7v5H5v5m7-5h7v5"/><path fill="currentColor" d="M10 3h4v4h-4zM3 17h4v4H3zm14 0h4v4h-4z"/></svg><b>Qsip Box</b></div></header>
+<div id=error></div>
+<section id=home>
+<article class=hero><div class=flex><span><i class=dot id=led></i>مرکز تلفن</span><small dir=ltr id=conn></small></div><h1 id=head></h1><p id=sub></p><button id=power onclick="power()"></button></article>
+<h2>وضعیت داخلی‌ها</h2>
+<article style="padding-block:5px">
+<div class=row><b>۲۰۰　این گوشی</b><small id=self></small></div>
+<div class=row id=r1><b>۲۰۱　داخلی اول</b><small id=s1></small></div>
+<div class=row id=r2><b>۲۰۲　داخلی دوم</b><small id=s2></small></div>
+</article>
+<details id=access hidden><summary>مشخصات اتصال گوشی‌های دیگر</summary><p>روی همان وای‌فای یک حساب SIP با انتقال UDP بسازید. شمارهٔ داخلی همان نام کاربری است.</p><div class=row>سرور و پورت <code id=addr></code></div><div class=row>۲۰۱ <code id=key1></code></div><div class=row>۲۰۲ <code id=key2></code></div><p>رمز هر داخلی را فقط به صاحب آن بدهید.</p></details>
+<article><div class=flex><b>خطوط اپراتور</b><span class=tag id=line></span></div><p id=how style="margin:9px 0"></p><button class=light onclick="go('setup')">تنظیمات خط و شبکه</button></article>
+<p id=last></p>
+</section>
+<section id=dial hidden><h1>شماره‌گیر</h1><p id=hint></p><label id=which hidden>خط خروجی<select id=pick></select></label><div class=flex dir=ltr><input inputmode=tel id=digits maxlength=11 placeholder="شماره" aria-label="شماره"><button class="tiny light" onclick="$('digits').value=$('digits').value.slice(0,-1)" aria-label="پاک کردن">⌫</button></div><div id=keys></div><button id=call onclick="dial()">تماس با داخلی ۲۰۰ به‌عنوان مبدأ</button></section>
+<section id=setup hidden><h1>راه‌اندازی</h1><p id=lock>شبکهٔ فعال گوشی را انتخاب کنید.</p>
+<fieldset id=settings>
+<article><b>اتصال گوشی</b><label for=net>نوع اینترنت</label><select id=net onchange="change()"><option value=w>وای‌فای</option><option value=m>دادهٔ سیم‌کارت</option></select>
+<p id=sim hidden>سیم‌کارت مورد تأیید اپراتور را برای اینترنت گوشی انتخاب کنید. فقط داخلی ۲۰۰ فعال می‌شود.</p>
+<label class=row id=lrow>داخلی‌های ۲۰۱ و ۲۰۲ روی وای‌فای<input type=checkbox id=lan onchange="change()"></label>
+<label class=row>اتصال خط SIP اپراتور<input type=checkbox id=isp onchange="change()"></label>
+<p id=local>برای آزمایش داخلی‌ها به خط تلفن نیاز ندارید.</p></article>
+<div id=trunk hidden></div><div id=more hidden><button class=light id=add onclick="addLine({})">＋ افزودن خط دیگر</button><p>شمارهٔ هر خط، مقصد زنگ و مجوز خروجی آن را جداگانه تعیین کنید. حداکثر ۵ خط روی یک شبکه.</p></div>
+<article><label class=row style="margin:0">ذخیرهٔ رمزگذاری‌شده در گوشی<input type=checkbox id=save></label><p>بدون ذخیره، بعد از بستن کامل برنامه ممکن است رمز داخلی‌ها عوض شود.</p></article></fieldset>
+<p class=warn>نسخهٔ آزمایشی از SIP روی UDP و صدای بدون رمزنگاری استفاده می‌کند. فقط روی شبکهٔ مورد اعتماد اجرا کنید. پورت مودم را باز نکنید.</p>
+<p id=bad class=warn hidden></p><button onclick="power()" id=apply></button><button class=delete id=forget onclick="forget()">پاک کردن تنظیمات ذخیره‌شده</button></section>
+<section id=chat hidden>
+<h1>گفت‌وگوی داخلی</h1>
+<p id=roomState></p>
+<article id=guest>
+<b>پیوستن به مرکز تلفن</b><p>روی گوشی میزبان، مرکز را با داخلی‌های وای‌فای روشن کنید. در بخش گفت‌وگو کد اختصاصی خود را بگیرید و اینجا بچسبانید.</p>
+<label>کد اتصال<input id=token placeholder="IP / ID / Key / Pin" autocomplete=off spellcheck=false autocapitalize=none></label>
+<button id=join onclick="joinRoom()">اتصال به مرکز</button>
+</article>
+<details id=pair hidden><summary>کد اتصال گوشی‌های دیگر</summary><p>هر کد فقط برای صاحب همان داخلی است. برای انتخاب کد آن را لمس طولانی کنید. در گوشی دوم همین برنامه را باز کنید و بدون روشن کردن مرکز وارد گفت‌وگو شوید.</p>
+<label>داخلی ۲۰۱</label><code id=pa></code><label>داخلی ۲۰۲</label><code id=pb></code></details>
+<div id=social hidden>
+<div class=flex><select id=peer aria-label="انتخاب داخلی" onchange="draw()"></select><button class=tiny style="white-space:nowrap" id=video onclick="videoCall()">تماس تصویری</button></div>
+<div id=stage hidden><img hidden id=still alt="تصویر داخلی"><video id=remote autoplay playsinline></video><video id=near muted autoplay playsinline></video><p id=videoState style="color:white"></p>
+<div class=flex><button id=accept class=light onclick="acceptVideo()">پاسخ تصویری</button><button id=mute onclick="toggleTrack('audio')">میکروفون</button><button id=cam onclick="toggleTrack('video')">دوربین</button><button id=hang onclick="endVideo()">قطع</button></div></div>
+<div id=chatlog></div><div class=flex id=compose><input id=msg maxlength=1200 placeholder="پیام شما…" aria-label="پیام" onkeydown="if(event.key==='Enter')sendText()"><button class=tiny id=send onclick="sendText()">ارسال</button></div>
+<p>پیام‌ها فقط در این جلسه نگه داشته می‌شوند. برای دریافت زنگ تصویری، برنامه باید روی صفحه باز باشد.</p>
+</div><p id=chatnote></p>
+<button class=delete id=leave hidden onclick="leaveRoom()">خروج از گفت‌وگو</button>
+</section>
+<section id=talk hidden><article id=phone class="hero center"><b id=phase></b><h1 id=who dir=ltr></h1><p id=timer dir=ltr></p><small id=mode></small><button id=answer onclick="Box.command('answer')">پاسخ</button><button id=speaker onclick="speaker()">بلندگو</button><button id=end onclick="Box.command('end')">قطع تماس</button></article></section>
+</main>
+<nav id=nav><button id=nhome onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 10L12 3l9 7v10H3zM9 20v-7h6v7"/></svg>خانه</button><button id=ndial onclick="go('dial')"><svg viewBox="0 0 24 24" id=pad></svg>شماره‌گیر</button><button id=nchat onclick="go('chat')"><svg viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4zM8 9h8M8 13h5"/></svg>گفت‌وگو</button><button id=nsetup onclick="go('setup')"><svg viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>راه‌اندازی</button></nav>
+<script>
+const $=id=>document.getElementById(id),txt=(id,t)=>$(id).textContent=t,show=(id,s)=>$(id).hidden=!s,check=id=>$(id).checked,val=id=>$(id).value.trim().replace(/[۰-۹٠-٩]/g,x=>x.charCodeAt(0)&15)
+function key(){return Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')}
+let c=JSON.parse(Box.read()),state={},page='',sp=false
+function updatePick(){
+ let select=$('pick');select.innerHTML=''
+ ;(c.lines||[]).forEach((l,i)=>{if(l.enabled!==false)select.add(new Option('خط '+(i+1)+' · '+l.number,i))})
+ show('which',!!select.options.length)
+}
+function init(){
+ c.a=c.a||key();c.b=c.b||key();c.videoA=c.videoA||key();c.videoB=c.videoB||key()
+ c.lines=c.lines||(c.host?[{host:c.host,number:c.number,pass:c.pass,auth:c.auth,route:c.route,out:c.out,port:c.port}]:[])
+ $('net').value=c.wifi===false?'m':'w';$('lan').checked=c.lan!==false;$('isp').checked=!!c.lines.length
+ $('save').checked=!!c.save;$('trunk').innerHTML=''
+ ;(c.lines.length?c.lines:[{}]).forEach(l=>addLine(l));change();updatePick()
+}
+function addLine(l){
+ const el=document.createElement('article')
+ el.innerHTML='<div class=flex><b></b><button class="tiny delete">حذف</button></div><label class=row>فعال<input type=checkbox class=enabled></label><label>سرور SIP<input class=host maxlength=180 autocapitalize=none placeholder="sip.example.com"></label><label>شمارهٔ خط<input class=num maxlength=32 inputmode=tel></label><label>رمز خط<input type=password class=pass maxlength=120 autocomplete=off></label><label>مقصد تماس ورودی<select class=route><option value=200>۲۰۰ · این گوشی</option><option>201</option><option>202</option></select></label><label class="row orow">خروجی از داخلی‌های ۲۰۱ و ۲۰۲<input type=checkbox class=out></label><details><summary>پورت و احراز هویت</summary><label>پورت UDP<input class=port inputmode=numeric maxlength=5></label><label>نام کاربری<input class=auth maxlength=80 placeholder="پیش‌فرض همان شماره خط" autocapitalize=none></label></details>'
+ const f=k=>el.querySelector('.'+k)
+ f('enabled').checked=l.enabled!==false;f('out').checked=!!l.out
+ for(let k of ['host','num','pass','port','route','auth'])f(k).value=k==='num'?l.number||'':l[k]||(k==='port'?5060:k==='route'?200:'')
+ f('delete').onclick=()=>{if(!confirm('خط از فهرست حذف شود؟'))return;el.remove();if(!$('trunk').childElementCount){$('isp').checked=false;addLine({})}change()}
+ $('trunk').append(el);change()
+}
+function change(){
+ let w=$('net').value==='w';if(!w)$('lan').checked=false
+ let l=check('lan');if(!l)$('isp').checked=true
+ $('isp').disabled=!l;show('lrow',w);show('sim',!w)
+ show('trunk',check('isp'));show('more',check('isp'));show('local',!check('isp'));show('bad',false)
+ Array.from($('trunk').children).forEach((e,i)=>{
+  e.querySelector('b').textContent='خط '+(i+1)
+  for(let k of ['host','num','pass','port','route','auth','out','enabled'])e.querySelector('.'+k).id=k+(i||'')
+  e.querySelector('.orow').hidden=!l;$('route'+(i||'')).disabled=!l
+  if(!l){$('route'+(i||'')).value=200;$('out'+(i||'')).checked=false}
+ })
+ show('add',$('trunk').childElementCount<5)
+}
+function readLines(){
+ let lines=[]
+ for(let i=0;i<$('trunk').childElementCount;i++){
+  let suffix=i||'',get=k=>val(k+suffix),host=get('host'),number=get('num'),pass=$('pass'+suffix).value,port=+get('port'),auth=get('auth')||number,route=+get('route'),out=check('out'+suffix),enabled=check('enabled'+suffix)
+  if(!/^[a-zA-Z0-9.-]+$/.test(host)||!/^\d{1,32}$/.test(number)||!pass||!Number.isInteger(port)||port<1||port>65535||/[\r\n]/.test(auth)||lines.some(l=>l.host===host&&l.port===port&&l.number===number)){
+    go('setup');txt('bad','اطلاعات خط '+(i+1)+' ناقص، نامعتبر یا تکراری است.');show('bad',true);$('bad').scrollIntoView();return null
+  }
+  lines.push({host,number,pass,auth,route,port,out,enabled})
+ }
+ return lines
+}
+function go(p){
+ if(page==='talk'&&state.v&&state.v[5])return
+ if(session&&p!==page&&p!=="talk")return; if(p==="chat")$("nchat").classList.remove("new"); page=p;for(let i of ['home','dial','setup','chat','talk']){show(i,i===p);if(i!=='talk')$('n'+i).className=i===p?'sel':''}
+ show('nav',p!=='talk');$('access').open=false;scrollTo(0,0)
+}
+function back(){if(session){endVideo();return true}if(page==='talk'||page==='home')return false;go('home');return true}
+function forget(){if(!confirm('همهٔ تنظیمات و رمزها پاک شوند؟'))return;Box.command('forget');c={};init();refresh()}
+function power(){
+ if(state.running){Box.command('stop');return}
+ if(!c.save&&!c.host&&page==='home'&&!c.lan){go('setup');return}
+ let lines=check('isp')?readLines():[]
+ if(!lines)return
+ if(lines.some(x=>x.enabled&&x.out)&&!confirm('تماس خروجی از داخلی‌های مجاز می‌تواند برای خط هزینه داشته باشد. ادامه می‌دهید؟'))return
+ c={a:c.a,b:c.b,videoA:c.videoA,videoB:c.videoB,wifi:$('net').value==='w',lan:check('lan'),lines,save:check('save'),host:lines[0]?.host||''}
+ updatePick()
+ Box.start(JSON.stringify(c));go('home')
+}
+function refresh(){
+ state=JSON.parse(Box.status());let v=state.v||[],run=!!state.running,live=run&&!!v[0],lan=live?state.lan:c.lan!==false,ok=live&&v[1]===200&&!v[2],ph=live?v[5]:0
+ txt('error',state.error||'');txt('head',live?'مرکز روشن است':run?'در حال راه‌اندازی':'مرکز خاموش است')
+ txt('sub',live?(lan?'گوشی‌های دیگر را به همین وای‌فای وصل کنید.':'تماس‌ها روی همین گوشی دریافت می‌شوند.'):run?'در حال بررسی شبکهٔ فعال':c.host?'شبکهٔ مورد تأیید اپراتور را فعال کنید.':'با یک وای‌فای خصوصی و بدون خط شروع کنید.')
+ txt('conn',live?state.kind+'  ·  '+state.ip:'');$('led').className=live?'dot on':'dot'
+ txt('power',run?'خاموش کردن مرکز':c.lan||c.host?'روشن کردن مرکز':'شروع راه‌اندازی');$('power').className=run?'stop':''
+ txt('self',live?'آماده':'غیرفعال')
+ for(let i of [1,2]){show('r'+i,lan);txt('s'+i,!live?'غیرفعال':v[i+2]?'متصل':'منتظر اتصال');$('s'+i).className=live&&v[i+2]?'tag':''}
+ show('access',live&&lan);txt('addr',live?state.ip+':5098':'');txt('key1',live?c.a:'');txt('key2',live?c.b:'')
+ const lines=c.lines||[],codes=v[11]||[v[1]],busy=v[12]||[]
+ ok=live&&codes.some(x=>x===200)
+ txt('line',lines.length? (live?codes.filter(x=>x===200).length:0)+' از '+lines.length+' متصل':'بدون خط')
+ txt('how',lines.length?lines.map((l,i)=>{let k=codes[i];return (i+1)+' · '+l.number+' ← '+l.route+'　'+(l.enabled===false?'غیرفعال':!live?'خاموش':busy[i]?'در تماس':k===200?'ثبت شد':k===-11?'خطای دامنه':k===-6?'تکراری':k?'خطا '+k:'در حال ثبت')}).join('\n'):'برای تماس بین داخلی‌ها خط لازم نیست.')
+ txt('last',live&&v[6]&&v[6]!==200?'کد آخرین تماس  '+v[6]:'')
+ $('settings').disabled=run;txt('lock',run?'برای ویرایش، ابتدا مرکز را خاموش کنید.':'شبکهٔ فعال گوشی را انتخاب کنید.');txt('apply',run?'خاموش کردن برای ویرایش':'اعمال و روشن کردن مرکز');show('forget',!run&&c.save)
+ txt('hint',!live?'ابتدا مرکز را روشن کنید.':ok?'شمارهٔ کامل با صفر اول وارد کنید.':'شمارهٔ داخلی متصل را وارد کنید.');$('call').disabled=!live;txt('call','تماس از داخلی ۲۰۰')
+ if(ph&&v[9]){
+  if(session)endVideo()
+  if(page!=='talk')go('talk')
+  txt('phase',['','تماس ورودی','در حال اتصال','در حال مکالمه'][ph]);txt('who',v[7]==='unknown'?'ناشناس':v[7]);txt('timer',ph===3?Math.floor(v[8]/60)+':'+('0'+v[8]%60).slice(-2):'')
+  txt('mode',v[10]>=0?'خط '+(v[10]+1)+' · '+lines[v[10]]?.number:v[9]?'داخلی ۲۰۰ · این گوشی':'عبور تماس از مرکز تلفن');show('answer',ph===1);show('speaker',ph===3&&v[9])
+ }else if(page==='talk'){go('home');sp=false;txt('speaker','روشن کردن بلندگو')}
+}
+function speaker(){sp=!sp;Box.command(sp?'speaker':'ear');txt('speaker',sp?'خاموش کردن بلندگو':'روشن کردن بلندگو')}
+function dial(){let n=val('digits');if(!/^(20[12]|0[1-9]\d{5,9})$/.test(n)){alert('داخلی ۲۰۱ یا ۲۰۲ یا شمارهٔ کامل با صفر اول وارد کنید.');return}if(n.length===3)return Box.command(n)
+ let idx=+$('pick').value
+ if(!c.lines[idx]||state.v[11]?.[idx]!==200)return alert('خط انتخابی ثبت نشده است.')
+ if(confirm('تماس از خط '+c.lines[idx].number+' با '+n+' برقرار شود؟'))Box.command('9'+(idx+1)+n)}
+for(let i=0;i<9;i++)$('pad').innerHTML+='<circle cx="'+(5+i%3*7)+'" cy="'+(5+Math.floor(i/3)*7)+'" r="1.3"/>'
+Array.from('123456789*0#').forEach((k,i)=>{let b=document.createElement('button');b.innerHTML=k+'<span>'+['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ','','',''][i]+'</span>';b.onclick=()=>{if($('digits').value.length<11)$('digits').value+=k};$('keys').appendChild(b)})
+let session=null,me='',users=[],logs={},oldRoom='',unread={}
+function joinRoom(){
+ let code=$('token').value.trim().replace(/\s/g,'')
+ if(!/^[0-9.]+\/20[12]\/[A-Za-z0-9]{18}\/[0-9a-f]{32}$/.test(code)){txt('chatnote','کد اتصال کامل نیست.');return}
+ txt('chatnote','');Box.join(code);$('token').value=''
+}
+function leaveRoom(){endVideo();Box.leave();logs={};unread={};draw()}
+function draw(){
+ let dest=$('peer').value,log=$('chatlog');log.innerHTML=''
+ if(page==='chat')unread[dest]=0
+ for(let opt of $('peer').options)opt.textContent='داخلی '+opt.value+(unread[opt.value]?' • '+unread[opt.value]:'')
+ for(let entry of logs[dest]||[]){
+  let b=document.createElement('div');b.dir='auto';b.className=entry.mine?'mine':'';b.textContent=entry.body;log.appendChild(b)
+ }
+ if(!log.children.length)log.innerHTML='<p class=center>هنوز پیامی ندارید</p>'
+ log.scrollTop=log.scrollHeight
+}
+function record(id,body,mine){
+ let list=logs[id]||(logs[id]=[]);list.push({body,mine});if(list.length>80)list.shift()
+ if(!mine&&(page!=='chat'||$('peer').value!==id)){unread[id]=(unread[id]||0)+1;$('nchat').classList.add('new')}
+ draw()
+}
+function post(id,obj){Box.post(id,JSON.stringify(obj))}
+function sendText(){
+ let body=$('msg').value.trim(),id=$('peer').value
+ if(!body||!users.includes(id))return
+ post(id,{type:'msg',body});record(id,body,true);$('msg').value=''
+}
+function pollRoom(){
+ if(!Box.messages)return
+ let r=JSON.parse(Box.messages()),online=r.online||'',signature=[r.id,online,r.pin,r.issue,state.running,state.ip].join('|')
+ if(oldRoom!==signature){
+  oldRoom=signature
+  if(me!==r.id||!online){logs={};unread={};$('pair').open=false}
+  me=r.id||'';users=online.split(',').filter(id=>id&&id!==me)
+  if(session&&!users.includes(session.peer))endVideo(false)
+  txt('badge',me?'داخلی '+me:'داخلی ۲۰۰')
+  show('pair',!!online&&me==='200');show('guest',!state.running&&!online);show('leave',!!me&&me!=='200')
+  txt('roomState',r.issue||(online?(users.length?'متصل به مرکز · '+users.length+' داخلی دیگر آنلاین':'منتظر ورود یک داخلی دیگر'):state.running?'داخلی‌های وای‌فای باید فعال باشند.':me?'در حال اتصال…':'گفت‌وگو و تصویر روی وای‌فای خصوصی'))
+  for(let k of ['a','b'])txt('p'+k,online&&me==='200'?[state.ip,k==='a'?'201':'202',k==='a'?c.videoA:c.videoB,r.pin].join('/'):'')
+  let sel=$('peer'),current=sel.value;sel.innerHTML=''
+  for(let id of users)sel.add(new Option(id,id));if(users.includes(current))sel.value=current
+  show('social',users.length>0);draw()
+ }
+ for(let raw of r.items||[]){
+  try{
+   let id=raw.slice(0,3),o=JSON.parse(raw.slice(3))
+   if(!users.includes(id))continue
+   if(o.type==='msg'&&typeof o.body==='string')record(id,o.body.slice(0,1200),false)
+   else signal(id,o)
+  }catch(e){}
+ }
+}
+function stage(incoming){
+ show('stage',true);show('accept',incoming);show('mute',false);show('cam',false)
+ $('peer').disabled=true;$('video').disabled=true;show('remote',!incoming);show('near',!incoming)
+ txt('videoState',incoming?'تماس تصویری از داخلی '+session.peer:'در حال آماده‌سازی دوربین…')
+ $('stage').scrollIntoView({block:'center'})
+ session.timer=setTimeout(()=>{if(session){endVideo();txt('chatnote','مهلت اتصال تمام شد.')}},50000)
+}
+function endVideo(send=true){
+ let s=session;if(!s)return;session=null
+ clearTimeout(s.timer);clearTimeout(s.fallback);clearInterval(s.frames)
+ if(s.processor){s.processor.onaudioprocess=null;s.processor.disconnect()}
+ if(s.ac)s.ac.close().catch(()=>{})
+ show('still',false);$('still').removeAttribute('src')
+ if(send)post(s.peer,{type:'bye',id:s.id})
+ if(s.pc)s.pc.close()
+ if(s.stream)s.stream.getTracks().forEach(t=>t.stop())
+ $('remote').srcObject=$('near').srcObject=null
+ show('stage',false);$('peer').disabled=false;$('video').disabled=false
+}
+function hideVideo(){endVideo()}
+function toggleTrack(kind){
+ if(!session?.stream)return
+ let t=session.stream.getTracks().find(x=>x.kind===kind);if(!t)return
+ t.enabled=!t.enabled
+ txt(kind==='audio'?'mute':'cam',(kind==='audio'?'میکروفون':'دوربین')+(t.enabled?'':' خاموش'))
+}
+function videoCall(){
+ if(session||!$('peer').value)return
+ session={peer:$('peer').value,id:key()};stage(false);startMedia(session)
+}
+function acceptVideo(){if(!session||session.pc||session.starting)return;show('accept',false);show('near',true);show('remote',true);startMedia(session)}
+function failed(s){if(session===s){endVideo();txt('chatnote','برقراری تصویر ممکن نشد. دسترسی دوربین و میکروفون، وای‌فای و WebView را بررسی کنید.')}}
+async function startMedia(s){
+ s.starting=true;txt('chatnote','')
+ try{
+  s.ac=new (window.AudioContext||window.webkitAudioContext)()
+  s.ac.resume().catch(()=>{})
+  let stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:20},facingMode:'user'},audio:{echoCancellation:true}})
+  if(session!==s){stream.getTracks().forEach(t=>t.stop());return}
+  $('near').srcObject=s.stream=stream
+
+
+  show('cam',true);show('mute',true);txt('mute','میکروفون');txt('cam','دوربین')
+  if(s.via){relayMedia(s,true);return}
+  if(!window.RTCPeerConnection){if(s.offer){relayMedia(s,true);return}post(s.peer,{type:'offer',sdp:'',via:true,id:s.id});return}
+  let pc=s.pc=new RTCPeerConnection({iceServers:[]})
+  for(let t of stream.getTracks())pc.addTrack(t,stream)
+  pc.ontrack=e=>{if(session===s&&e.streams[0]){$('remote').srcObject=e.streams[0];$('remote').play().catch(()=>{})}}
+  pc.oniceconnectionstatechange=()=>{
+   if(session!==s)return
+   if(['connected','completed'].includes(pc.iceConnectionState)){clearTimeout(s.timer);clearTimeout(s.fallback);txt('videoState','متصل · داخلی '+s.peer)}
+   if(pc.iceConnectionState==='failed')relayMedia(s,true)
+  }
+  if(s.offer)await pc.setRemoteDescription({type:'offer',sdp:s.offer})
+  await pc.setLocalDescription(s.offer?await pc.createAnswer():await pc.createOffer())
+  if(pc.iceGatheringState!=='complete')await new Promise(resolve=>{pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')resolve()};setTimeout(resolve,2200)})
+  if(session!==s)return
+  let noPath=!pc.localDescription.sdp.includes('a=candidate:')
+  if(s.offer&&noPath){relayMedia(s,true);return}
+  post(s.peer,{id:s.id,type:pc.localDescription.type,sdp:pc.localDescription.sdp,via:noPath})
+  if(s.offer)s.fallback=setTimeout(()=>{if(!['connected','completed'].includes(pc.iceConnectionState))relayMedia(s,true)},8000)
+  txt('videoState',s.offer?'در حال اتصال…':'در انتظار پاسخ داخلی '+s.peer)
+ }catch(e){failed(s)}
+}
+function relayMedia(s,notify){
+ if(s!==session||s.relay||!s.stream)return
+ if(notify)post(s.peer,{type:'relay',id:s.id})
+ s.relay=true;clearTimeout(s.fallback)
+ if(s.pc){s.pc.oniceconnectionstatechange=null;s.pc.close()}
+ $('remote').srcObject=null;show('remote',false);show('still',true)
+ let canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+ canvas.width=320;canvas.height=240
+ s.frames=setInterval(()=>{
+  if(session!==s||!s.stream.getVideoTracks()[0].enabled||!$('near').videoWidth)return
+  ctx.drawImage($('near'),0,0,320,240)
+  let b=canvas.toDataURL('image/jpeg',.45).split(',')[1]
+  if(b.length>18000)b=canvas.toDataURL('image/jpeg',.22).split(',')[1]
+  if(b.length<=18000)post(s.peer,{type:'frame',id:s.id,b})
+ },155)
+ let ac=s.ac,source=ac.createMediaStreamSource(s.stream)
+ let processor=s.processor=ac.createScriptProcessor(2048,1,1)
+ source.connect(processor);processor.connect(ac.destination)
+ processor.onaudioprocess=e=>{
+  if(session!==s||!s.stream.getAudioTracks()[0].enabled)return
+  let f=e.inputBuffer.getChannelData(0),bytes=''
+  for(let i=0;i<f.length;i++)bytes+=String.fromCharCode(Math.round(Math.max(-1,Math.min(1,f[i]))*127)+128)
+  post(s.peer,{type:'sound',rate:ac.sampleRate,id:s.id,b:btoa(bytes)})
+ }
+ txt('videoState','اتصال از طریق مرکز…')
+}
+function receiveMedia(s,o){
+ if(!s.relay||s!==session||typeof o.b!=='string'||o.b.length>18000)return
+ if(o.type==='frame'){
+  $('still').src='data:image/jpeg;base64,'+o.b;s.receivedVideo=true
+ }else if(o.type==='sound'&&Number.isInteger(o.rate)&&o.rate>=8000&&o.rate<=96000){
+  let ac=s.ac,bytes=atob(o.b);if(bytes.length!==2048)return
+  let b=ac.createBuffer(1,bytes.length,o.rate),f=b.getChannelData(0)
+  for(let i=0;i<f.length;i++)f[i]=(bytes.charCodeAt(i)-128)/128
+  if(s.next>ac.currentTime+.48)return
+  let src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination)
+  let start=s.next>=ac.currentTime?s.next:ac.currentTime+.09;src.start(start);s.next=start+b.duration;s.receivedAudio=true
+ }
+ clearTimeout(s.timer);txt('videoState','داخلی '+s.peer+' · تصویر از طریق مرکز')
+}
+
+function signal(id,o){
+ if(typeof o.id!=='string'||o.id.length!==18)return
+ if(o.type==='offer'&&typeof o.sdp==='string'){
+  if(session||page==='talk'||document.hidden){post(id,{type:'busy',id:o.id});return}
+  go('chat');$('peer').value=id;draw();session={id:o.id,peer:id,offer:o.sdp,via:!!o.via};stage(true);return
+ }
+ let s=session;if(!s||s.id!==o.id||id!==s.peer)return
+ if(o.type==='relay'&&s.stream){relayMedia(s,false);return}
+ if(o.type==='frame'||o.type==='sound'){receiveMedia(s,o);return}
+ if(o.type==='answer'&&s.pc&&!s.offer)s.pc.setRemoteDescription({type:'answer',sdp:o.sdp}).catch(()=>failed(s))
+ if(o.type==='bye'||o.type==='busy'){endVideo(false);txt('chatnote',o.type==='busy'?'داخلی مشغول است.':'تماس پایان یافت.')}
+}
+
+init();go('home');refresh();setInterval(refresh,400);setInterval(()=>{if(session)pollRoom()},40);setInterval(()=>{if(!session)pollRoom()},280)
+</script></html>

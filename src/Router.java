@@ -1,0 +1,137 @@
+package ir.qsip.box;
+import android.app.*;
+import android.content.*;
+import android.os.*;
+import android.net.*;
+import android.media.*;
+import java.net.*;
+import org.json.*;
+public class Router extends Service{
+ static {System.loadLibrary("box");}
+ native int boot(String[] args,int prefix,int port,int dst,boolean out);
+ native int addLine(int i,String[] fields,int port,int dst,boolean out);
+ volatile Room room;
+ int[] failures=new int[5];
+ native void tick();
+ native String info();
+ native int act(String action);
+ native void shutdown();
+ static volatile Router current;
+ static volatile String config="",snapshot="{}",error="";
+ HandlerThread loop=new HandlerThread("PBX");
+ Handler h;
+ Network net;
+ ConnectivityManager cm;
+ NotificationManager nm;
+ PowerManager.WakeLock wake;
+ Ringtone ringtone;
+ AudioManager audio;
+ String ip,kind;
+ boolean live,ring,voice,lan;
+ int counter=0;
+ volatile boolean ending;
+ public IBinder onBind(Intent intent){return null;}
+ public void onCreate(){
+  super.onCreate();loop.start();h=new Handler(loop.getLooper());
+  nm=getSystemService(NotificationManager.class);cm=getSystemService(ConnectivityManager.class);audio=getSystemService(AudioManager.class);
+  wake=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"qsip:box");
+  ringtone=RingtoneManager.getRingtone(this,RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE));
+  nm.createNotificationChannel(new NotificationChannel("box","مرکز تلفن",NotificationManager.IMPORTANCE_LOW));
+  NotificationChannel calls=new NotificationChannel("ring","تماس ورودی",NotificationManager.IMPORTANCE_HIGH);
+  calls.setSound(null,null);nm.createNotificationChannel(calls);
+ }
+ Notification notice(boolean call){
+  PendingIntent pi=PendingIntent.getActivity(this,9,new Intent(this,Home.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_IMMUTABLE);
+  PendingIntent end=PendingIntent.getService(this,5,new Intent(this,Router.class).setAction("stop"),PendingIntent.FLAG_IMMUTABLE);
+  Notification.Builder b=new Notification.Builder(this,call?"ring":"box").setContentTitle(call?"تماس ورودی":"Qsip Box").setContentText(call?"برای پاسخ به داخلی ۲۰۰ بزنید":"مرکز تلفن روشن است").setSmallIcon(android.R.drawable.sym_call_incoming).setContentIntent(pi).setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE);
+  if(call)b.setCategory(Notification.CATEGORY_CALL);
+  else b.addAction(new Notification.Action.Builder(android.R.drawable.ic_delete,"خاموش",end).build());
+  return b.build();
+ }
+ public int onStartCommand(Intent intent,int flags,int id){
+  if(intent==null||"stop".equals(intent.getAction())){stopSelf();return START_NOT_STICKY;}
+  if(current!=null)return START_NOT_STICKY;
+  config=intent.getStringExtra("data");current=this;error="";
+  try{startForeground(8,notice(false));wake.acquire();h.post(()->open(intent.getStringExtra("data")));}
+  catch(Exception e){fail("اندروید اجازه اجرای مرکز تلفن را نداد");}
+  return START_NOT_STICKY;
+ }
+ void fail(String s){error=s;ending=true;stopSelf();}
+ boolean privateIP(byte[] a){int x=a[0]&255,y=a[1]&255;return x==10||x==192&&y==168||x==172&&y>=16&&y<=31;}
+ void open(String data){
+  try{
+   JSONObject o=new JSONObject(data);
+   net=cm.getActiveNetwork();NetworkCapabilities c=cm.getNetworkCapabilities(net);
+   if(c==null||c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)){fail("شبکه مستقیم اپراتور در دسترس نیست");return;}
+   boolean wifi=c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+   if(o.getBoolean("wifi")!=wifi||(!wifi&&!c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR))){fail("نوع اینترنت انتخابی با شبکه فعال گوشی یکسان نیست");return;}
+   kind=wifi?"Wi-Fi":"SIM";
+   LinkAddress addr=null;for(LinkAddress la:cm.getLinkProperties(net).getLinkAddresses())if(la.getAddress() instanceof Inet4Address&&!la.getAddress().isLoopbackAddress()){addr=la;break;}
+   if(addr==null){fail("این شبکه آدرس IPv4 ندارد");return;}
+   ip=addr.getAddress().getHostAddress();lan=o.getBoolean("lan");
+   if(lan&&(!wifi||!privateIP(addr.getAddress().getAddress())||addr.getPrefixLength()<16)){fail("داخلی‌های محلی به وای‌فای خصوصی با محدوده مناسب نیاز دارند");return;}
+   if(!cm.bindProcessToNetwork(net)){fail("اتصال به شبکه انتخابی ممکن نشد");return;}
+   if(ending)return;
+   int r=boot(new String[]{ip,o.getString("a"),o.getString("b"),"","","","",""},lan?addr.getPrefixLength():0,5060,200,false);
+   if(r!=0){fail("خطای شروع مرکز تلفن • "+r);return;}
+   if(lan){
+    Room hub=new Room("200");room=hub;
+    Room.run(()->LocalRoom.host(hub,ip,o.optString("videoA"),o.optString("videoB")));
+   }
+   JSONArray lines=o.getJSONArray("lines");
+   for(int i=0;i<lines.length()&&i<5;i++){
+    JSONObject line=lines.getJSONObject(i);String peer="",host=line.getString("host");
+    if(!line.optBoolean("enabled",true)){failures[i]=-10;continue;}
+    try{
+     for(InetAddress a:net.getAllByName(host))if(a instanceof Inet4Address&&!a.isAnyLocalAddress()&&!a.isLoopbackAddress()&&!a.isMulticastAddress()){peer=a.getHostAddress();break;}
+    }catch(UnknownHostException ignore){}
+    if(ending)return;
+    if(peer.isEmpty()){failures[i]=-11;continue;}
+    failures[i]=addLine(i,new String[]{host,peer,line.getString("number"),line.getString("auth"),line.getString("pass")},line.getInt("port"),line.getInt("route"),line.getBoolean("out"));
+   }
+   live=true;h.post(pump);
+  }catch(Exception e){fail("راه‌اندازی کامل نشد • "+e.getClass().getSimpleName());}
+ }
+ void command(String s){
+  h.post(()->{
+   if(!live||ending)return;
+   if(s.equals("speaker")||s.equals("ear")){audio.setSpeakerphoneOn(s.equals("speaker"));return;}
+   int r=act(s);error=r==0?"":r==-4?"داخلی آفلاین است یا شماره و خط خروجی مجاز نیست":"درخواست انجام نشد • "+r;
+  });
+ }
+ Runnable pump=new Runnable(){public void run(){
+  if(!live||ending)return;
+  try{
+   tick();
+   if(counter++%18==0){
+    if(!net.equals(cm.getActiveNetwork())){fail("اینترنت تغییر کرد. برای جلوگیری از تغییر مسیر، مرکز متوقف شد.");return;}
+    LinkProperties lp=cm.getLinkProperties(net);boolean ok=false;
+    if(lp!=null)for(LinkAddress a:lp.getLinkAddresses())if(ip.equals(a.getAddress().getHostAddress()))ok=true;
+    if(!ok){fail("آدرس شبکه تغییر کرد. دوباره روشن کنید.");return;}
+    JSONArray a=new JSONArray(info());
+    for(int i=0;i<5;i++)if(failures[i]!=0)a.getJSONArray(11).put(i,failures[i]);
+    snapshot=new JSONObject().put("v",a).put("ip",ip).put("kind",kind).put("lan",lan).toString();
+    boolean ringing=a.getInt(5)==1;
+    if(ring!=ringing){
+     ring=ringing;
+     if(ring){if(ringtone!=null)ringtone.play();nm.notify(9,notice(true));}
+     else silence();
+    }
+    boolean talk=a.getInt(5)==3&&a.getInt(9)==1;
+    if(voice!=talk){voice=talk;if(!voice)audio.setSpeakerphoneOn(false);audio.setMode(voice?AudioManager.MODE_IN_COMMUNICATION:AudioManager.MODE_NORMAL);}
+   }
+   h.postDelayed(this,12);
+  }catch(Exception ex){fail("اجرای مرکز تلفن متوقف شد");}
+ }};
+ void silence(){if(ringtone!=null)ringtone.stop();nm.cancel(9);}
+ public void onDestroy(){
+  ending=true;silence();
+  h.post(()->{
+   if(voice){audio.setSpeakerphoneOn(false);audio.setMode(AudioManager.MODE_NORMAL);}
+   if(room!=null)room.stop();shutdown();live=false;cm.bindProcessToNetwork(null);
+   if(wake.isHeld())wake.release();
+   config="";snapshot="{}";current=null;loop.quitSafely();
+  });
+  super.onDestroy();
+ }
+}

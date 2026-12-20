@@ -1,0 +1,33 @@
+invalid secret refused
+[1, 200, 0, 1, 1, 0, 0, '', 0, 0, -1, [200, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+201 202 500 Hz 5249
+202 201 500 Hz 5100
+operator 201 500 Hz 5249
+201 operator 500 Hz 5100
+201 operator 500 Hz 5257
+operator 201 500 Hz 5100
+handset answered and ended
+handset outgoing passed
+external denied, local only = False
+external denied, local only = True
+201 202 500 Hz 5249
+202 201 500 Hz 5214
+five registered
+op2 202 500 Hz 5113
+202 op2 500 Hz 4968
+201 op2 500 Hz 5249
+op2 201 500 Hz 4968
+shared registrar DID route OK
+three concurrent SIP sessions, independent hangup OK
+handset line 2 OK
+UI OK 320 568
+UI OK 390 820
+TLS pin, secret rejection and presence OK
+200 -> 201 -> 202 -> 200 confidential transport and UTF-8 chat routing OK
+Routing messages and media through Room.java using TLS
+UI five lines and handset selection OK
+[True, 320, 'running']
+[True, 320, 'running']
+relay Persian chat, consent, two-way video + audio, mute and camera release OK
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true

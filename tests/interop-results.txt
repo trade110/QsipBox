@@ -1,0 +1,4 @@
+Qsip 0.5.0 registered as 201 using UDP Digest
+201 -> 200 G722 confirmed
+200 -> 201 PCMA confirmed
+PASS: one claim under contention, binding, replay, expiry, revoke, URL checks

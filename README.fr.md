@@ -12,7 +12,7 @@ Transformez un téléphone Android en petit standard pour la maison ou le bureau
 
 ## Télécharger les applications Android
 
-[**Qsip Box 0.5.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.5.0-Plus.apk) · [**Qsip Plus 0.8.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
+[**Qsip Box 0.6.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.6.0-Plus.apk) · [**Qsip Plus 0.8.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
 
 Versions expérimentales pour Android 8 ou ultérieur, ARM64 et WebView à jour. Plus et Intl peuvent cohabiter avec des données séparées. Exportez vos enregistrements avant toute désinstallation.
 
@@ -33,10 +33,12 @@ Versions expérimentales pour Android 8 ou ultérieur, ARM64 et WebView à jour.
 ## Premier appel avec deux téléphones
 
 1. Connectez les téléphones au même Wi-Fi privé de confiance. Dans les réglages de Box, ouvrez Gérer les postes. L’étoile indique l’hôte. Ajoutez les invités et démarrez en mode interne sans opérateur.
-2. Sur l’hôte, touchez QR à côté du poste. Dans un compte SIP vide de Plus, scannez le code SIP. Vérifiez l’adresse locale, le port UDP 5098 et le poste. Lisez l’alerte sur l’audio en clair avant de vous connecter puis appelez l’hôte.
-3. Pour le chat et la vidéo, scannez le code Box distinct dans le chat de l’invité sans démarrer un autre standard. Les codes contiennent des identifiants réutilisables. Gardez-les secrets et changez les mots de passe pour révoquer l’accès.
+2. Ouvrez la fiche de l’invité. Partagez en privé un QR à usage unique ou enregistrez le PNG. Sur le second téléphone, scannez le code dans Qsip Box 0.6.0 ou ouvrez l’image depuis la galerie.
+3. L’invité peut joindre l’hôte immédiatement. Autorisez les échanges avec les invités approuvés ou déconnectez-le. Après déconnexion, créez une nouvelle invitation. Saisissez séparément les paramètres SIP locaux dans Plus.
 
-![Qsip Box · Premier appel avec deux téléphones](docs/directory.png)
+Démarrez le centre direct dans les réglages avancés, sans ligne ni relais externe. Voix, vidéo et chat nécessitent une adresse joignable sur TCP 5100. Le filtrage, le NAT ou un changement d’adresse peuvent bloquer la connexion.
+
+![Qsip Box · Premier appel avec deux téléphones](docs/direct.png)
 
 ## Puis-je raccorder une ligne NGN ?
 
@@ -58,6 +60,6 @@ Touchez la notification pour ouvrir la conversation. Le texte du message reste m
 
 Les deux applications utilisent PJSIP. Box propose G.711 A-law et μ-law, G.722 et Opus si disponibles. Plus propose aussi iLBC, GSM et Speex. Le codec dépend de la compilation et du correspondant. Signalez le modèle, la version Android, le réseau et les étapes du problème. Retirez mots de passe, codes et données personnelles.
 
-[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results-directory.txt) · [Security](SECURITY.md) · [QR](DIRECTORY.md)
+[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results-0.6.txt) · [Security](SECURITY.md) · [QR](DIRECTORY.md)
 
 GPL v2 [COPYING](COPYING) · Vazirmatn [OFL](assets/OFL.txt) · [PJPROJECT 2.17, OpenSSL 3.5.5, Opus 1.5.2](vendor-src/SHA256SUMS)

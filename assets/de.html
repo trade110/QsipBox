@@ -21,7 +21,7 @@ header{gap:5px}#language{font:600 13px system-ui;direction:ltr;min-height:38px;h
 .deskRow button{background:#e2f5ef;color:#056855;font-size:20px}.deskRow .drop{background:#fff0ec;color:#b12e26}
 .deskInfo{padding:10px 0;border-bottom:1px solid #edf1ef}.deskInfo div{flex:1;overflow-wrap:anywhere}.deskInfo small{display:block}.deskInfo button{width:56px}
 #quick{margin-top:10px}#newDesk{margin-top:14px}#deskPanel{padding:12px}
-</style>
+/*INVITE_STYLE*/</style>
 <main><header><span class="tag" id=badge>Nebenstelle 200</span><label class="locale" dir="ltr"><span>Deutsch ▾</span><select id="language" aria-label="Language" onchange="switchLocale(this)"><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="de" selected>Deutsch</option><option value="zh">简体中文</option><option value="ru">Русский</option><option value="fa">فارسی</option></select></label><div dir=ltr class=flex><svg style="color:#0e7561;width:31px;height:31px" viewBox="0 0 24 24"><path d="M12 7v5H5v5m7-5h7v5"/><path fill="currentColor" d="M10 3h4v4h-4zM3 17h4v4H3zm14 0h4v4h-4z"/></svg><b>Qsip Box</b></div></header>
 <div id=error></div>
 <section id=home>
@@ -172,52 +172,6 @@ function directoryOK(){
  }
  return true
 }
-function showDirectory(live,lan,v){
- const entries=c.directory||book,mask=v[13]??((v[3]?1:0)|(v[4]?2:0))
- const sig=JSON.stringify([live,lan,mask,entries.map(x=>[x.name,x.number]),!!roomPin])
- if(sig===statusSig)return
- statusSig=sig
- const list=$('directory');list.replaceChildren()
- entries.forEach((x,i)=>{
-  if(i&&!lan)return
-  let row=document.createElement('div');row.className='deskInfo'
-  let on=live&&(!i||mask&(1<<(i-1)))
-  row.innerHTML='<span class="dot"></span><div><b></b><small></small></div>'
-  row.firstChild.className='dot'+(on?' on':'')
-  row.querySelector('b').textContent=x.number+(x.name?' · '+x.name:'')
-  row.querySelector('small').textContent=i?'SIP · '+(on?dict[16]:dict[17]):dict[1]
-  if(i&&live){
-   let b=document.createElement('button');b.textContent='QR';b.onclick=()=>showInvite(i,false);row.append(b)
-  }
-  list.append(row)
- })
- if(!live)closeInvite()
-}
-function closeInvite(){if($('pairCode'))closePair()}
-function showInvite(i,chat){
- const x=c.directory[i],ip=state.ip
- if(!x||!state.running||!state.lan||!privateHost(ip))return
- const wrap=pairLayer(dict[0]+' · '+x.number)
- wrap.innerHTML='<div class="pairTabs"><button type=button>Qsip Plus · SIP</button><button type=button>Box · Chat</button></div><div id="pairCode" dir=ltr></div><b id="pairTarget" dir=ltr></b><p id="secretWarn"></p><details><summary></summary><code dir=ltr></code></details>'
- const buttons=wrap.querySelectorAll('button')
- buttons[0].onclick=()=>showInvite(i,false);buttons[1].onclick=()=>showInvite(i,true)
- buttons[+chat].classList.add('picked')
- const data=chat?[ip,200+i,x.chat,roomPin].join('/'):['QSIP1',ip,x.number,x.sip].join('/')
- if(chat&&!roomPin){txt('secretWarn',dict[17]);wrap.querySelector('details').hidden=true;return}
- const qr=qrcode(0,'M');qr.addData(data);qr.make()
- $('pairCode').innerHTML=qr.createSvgTag({cellSize:6,margin:24,scalable:true})
- txt('pairTarget',chat?'Qsip Box · '+x.number:'Qsip Plus · '+x.number+' @ '+ip+':5098')
- txt('secretWarn',dict[8]);wrap.querySelector('summary').textContent=dict[9]
- wrap.querySelector('code').textContent=chat?data:[ip+':5098 · UDP',x.number,x.sip].join('\n')
- setTimeout(()=>{if(wrap.isConnected)closePair()},60000)
-}
-function importPair(data){
- const fields=data.split('/')
- if(fields.length!==4||!privateHost(fields[0])||!/^20[1-8]$/.test(fields[1])||!/^[A-Z2-9]{18}$/.test(fields[2])||!/^[0-9a-f]{32}$/.test(fields[3]))return alert(dict[11])
- if(confirm(dict[15]+'\n'+fields[0])){$('token').value=data;joinRoom()}
-}
-
-
 function switchLocale(el){
  let code=el.value;el.value=document.documentElement.lang.split('-')[0]
  if(code===el.value||!confirm('Sprache wechseln? Ungespeicherte Änderungen gehen verloren.'))return
@@ -290,6 +244,7 @@ function localOnly(){
  if(directoryOK())power()
 }
 function power(){
+ if(!state.running&&c.remoteOnly&&page==='home'){advanced();return}
  if(state.running){Box.command('stop');return}
  if(!c.save&&!c.host&&page==='home'&&!c.lan){go('setup');return}
  if(!directoryOK())return
@@ -306,6 +261,7 @@ function refresh(){
  txt('sub',live?(lan?'Andere Geräte mit diesem WLAN verbinden.':'Anrufe auf diesem Gerät.'):run?'Netzprüfung':c.host?'Zugelassenes Netz aktivieren.':'Mit privatem WLAN ohne Leitung starten.')
  txt('conn',live?(state.kind||'Wi-Fi')+'  ·  '+state.ip:'');$('led').className=live?'dot on':'dot'
  txt('power',run?'Anlage stoppen':c.lan||c.host?'Anlage starten':'Einrichten');$('power').className=run?'stop':''
+ if(state.remote){txt('head',ui[1]);txt('conn','TCP 5100');txt('sub',ui[30]);$('call').disabled=true}
  showDirectory(live,lan,v)
  show('access',live&&lan);txt('addr',live?state.ip+':5098':'')
  const lines=c.lines||[],codes=v[11]||[v[1]],busy=v[12]||[]
@@ -314,7 +270,11 @@ function refresh(){
  txt('how',lines.length?lines.map((l,i)=>{let k=codes[i];return (i+1)+' · '+l.number+' ← '+(c.directory?.[l.route-200]?.number||l.route)+'　'+(l.enabled===false?'Inaktiv':!live?'Aus':busy[i]?'Im Gespräch':k===200?'Registriert':k===-11?'Domainfehler':k===-6?'Doppelt':k?'Fehler '+k:'Registrierung')}).join('\n'):'Interne Gespräche ohne Amtsleitung.')
  txt('last',live&&v[6]&&v[6]!==200?'Letzter Anrufcode  '+v[6]:'')
  $('settings').disabled=run;txt('lock',run?'Anlage vor Änderung stoppen.':'Aktives Netz wählen.');txt('apply',run?'Zum Bearbeiten stoppen':'Übernehmen und starten');show('forget',!run&&c.save)
- txt('hint',!live?'Zuerst Anlage starten.':ok?'Volle Nummer mit führender Null.':'Aktive Nebenstelle eingeben.');$('call').disabled=!live;txt('call',dict[21]+' · '+(c.directory||book)[0].number)
+ txt('hint',!live?'Zuerst Anlage starten.':ok?'Volle Nummer mit führender Null.':'Aktive Nebenstelle eingeben.');$('call').disabled=!live||!!state.remote;txt('call',dict[21]+' · '+(c.directory||book)[0].number)
+ show('joinShortcut',!run&&!me)
+ if(state.remote||me&&me!=='200'){
+  $('call').disabled=!users.length;txt('call',ui[16]+' · '+extLabel(me));txt('hint',ui[24]+'  '+users.map(extLabel).join(' • '));show('which',false)
+ }
  if(ph&&v[9]){
   if(session)endVideo()
   if(page!=='talk')go('talk')
@@ -324,6 +284,11 @@ function refresh(){
 }
 function speaker(){sp=!sp;Box.command(sp?'speaker':'ear');txt('speaker',sp?'Lautsprecher aus':'Lautsprecher ein')}
 function dial(){let n=val('digits')
+ if(state.remote||(me&&me!=='200')){
+  const match=users.find(id=>extLabel(id)===n)
+  if(!match)return alert(dict[17])
+  openThread(match);videoCall(true);return
+ }
  if((c.directory||book).slice(1).some(x=>x.number===n))return Box.command(n)
  if(!/^0[1-9]\d{5,9}$/.test(n))return alert(dict[24])
  let idx=+$('pick').value
@@ -332,24 +297,20 @@ function dial(){let n=val('digits')
 for(let i=0;i<9;i++)$('pad').innerHTML+='<circle cx="'+(5+i%3*7)+'" cy="'+(5+Math.floor(i/3)*7)+'" r="1.3"/>'
 Array.from('123456789*0#').forEach((k,i)=>{let b=document.createElement('button');b.innerHTML=k+'<span>'+['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ','','',''][i]+'</span>';b.onclick=()=>{if($('digits').value.length<11)$('digits').value+=k};$('keys').appendChild(b)})
 let session=null,me='',users=[],logs={},oldRoom='',unread={}
-function joinRoom(){
- let code=$('token').value.trim().replace(/\s/g,'')
- if(!/^[0-9.]+\/20[1-8]\/[A-Za-z0-9]{18}\/[0-9a-f]{32}$/.test(code)){txt('chatnote','Code unvollständig.');return}
- txt('chatnote','');Box.join(code);$('token').value=''
-}
+function joinRoom(){importPair($('token').value.trim())}
 function leaveRoom(){endVideo();Box.leave();logs={};unread={};draw()}
-function draw(){focusPeer();
+function draw(){focusPeer();peerControls();
  let dest=$('peer').value,log=$('chatlog');log.innerHTML=''
  if(page==='chat')unread[dest]=0
- for(let opt of $('peer').options)opt.textContent='Nebenstelle '+extLabel(opt.value)+(unread[opt.value]?' • '+unread[opt.value]:'')
+ for(let opt of $('peer').options)opt.textContent=(me==='200'&&c.directory?.[+opt.value-200]?.name?c.directory[+opt.value-200].name+' · ':'')+'Nebenstelle '+extLabel(opt.value)+(unread[opt.value]?' • '+unread[opt.value]:'')
  for(let entry of logs[dest]||[]){
-  let b=document.createElement('div');b.dir='auto';b.className=entry.mine?'mine':'';b.textContent=entry.body;log.appendChild(b)
+  let b=document.createElement('div');b.dir='auto';b.className=entry.mine?'mine':'';b.textContent=entry.body;addText(b,entry.time,"time");log.appendChild(b)
  }
  if(!log.children.length)log.innerHTML='<p class=center>Keine Nachrichten</p>'
  log.scrollTop=log.scrollHeight
 }
 function record(id,body,mine){
- let list=logs[id]||(logs[id]=[]);list.push({body,mine});if(list.length>80)list.shift()
+ let list=logs[id]||(logs[id]=[]);list.push({body,mine,time:new Date().toTimeString().slice(0,5)});if(list.length>80)list.shift()
  if(!mine&&(page!=='chat'||$('peer').value!==id)){unread[id]=(unread[id]||0)+1;$('nchat').classList.add('new')}
  draw()
 }
@@ -361,17 +322,19 @@ function sendText(){
 }
 function pollRoom(){
  if(!Box.messages)return
- let r=JSON.parse(Box.messages()),online=r.online||'',signature=[r.id,online,r.pin,r.issue,state.running,state.ip].join('|')
- roomMap=(r.numbers||'').split(',');roomPin=r.pin||''
+ let r=JSON.parse(Box.messages()),online=r.online||'',signature=[r.states,r.id,online,r.pin,r.issue,state.running,state.ip].join('|')
+ updateMembers(r);roomMap=(r.numbers||'').split(',');roomPin=r.pin||''
  if(oldRoom!==signature){
   oldRoom=signature
   if(me!==r.id||!online){logs={};unread={};$('pair').open=false}
+  for(let id of users)if(!online.split(',').includes(id)){delete logs[id];delete unread[id]}
   me=r.id||'';users=online.split(',').filter(id=>id&&id!==me)
   if(session&&!users.includes(session.peer))endVideo(false)
   txt('badge',me?extLabel(me):(c.directory||book)[0].number)
-  show('pair',!!online&&me==='200');show('guest',!state.running&&!online);show('leave',!!me&&me!=='200')
+  show('pair',!!online&&me==='200'&&!users.length);show('guest',!state.running&&!online);show('leave',!!me&&me!=='200')
   txt('roomState',r.issue||(online?(users.length?'Verbunden · '+users.length+' weitere online':'Warte auf andere'):state.running?'WLAN-Nebenstellen aktivieren.':me?'Verbinden…':'Chat und Video im privaten WLAN'))
 
+  if(!online&&!r.issue&&!state.running&&!me)txt('roomState',ui[27])
   let sel=$('peer'),current=sel.value;sel.innerHTML=''
   for(let id of users)sel.add(new Option(id,id));if(users.includes(current))sel.value=current
   show('social',users.length>0);draw()
@@ -389,6 +352,9 @@ function stage(incoming){
  show('stage',true);show('accept',incoming);show('mute',false);show('cam',false)
  $('peer').disabled=true;$('video').disabled=true;show('remote',!incoming);show('near',!incoming)
  txt('videoState',incoming?'Video von '+extLabel(session.peer):'Kamera startet…')
+ if(session.audioOnly){txt('videoState',ui[16]+' · '+extLabel(session.peer));show('near',false);show('remote',false)}
+ if(!$('accept').dataset.orig)$('accept').dataset.orig=$('accept').textContent
+ txt('accept',session.audioOnly?ui[16]:$('accept').dataset.orig)
  $('stage').scrollIntoView({block:'center'})
  session.timer=setTimeout(()=>{if(session){endVideo();txt('chatnote','Zeitüberschreitung.')}},50000)
 }
@@ -411,9 +377,9 @@ function toggleTrack(kind){
  t.enabled=!t.enabled
  txt(kind==='audio'?'mute':'cam',(kind==='audio'?'Mikrofon':'Kamera')+(t.enabled?'':' Aus'))
 }
-function videoCall(){
+function videoCall(audioOnly=false){
  if(session||!$('peer').value)return
- session={peer:$('peer').value,id:key()};stage(false);startMedia(session)
+ session={audioOnly,peer:$('peer').value,id:key()};stage(false);startMedia(session)
 }
 function acceptVideo(){if(!session||session.pc||session.starting)return;show('accept',false);show('near',true);show('remote',true);startMedia(session)}
 function failed(s){if(session===s){endVideo();txt('chatnote','Videofehler. Kamera- und Mikrofonrechte, WLAN und WebView prüfen.')}}
@@ -422,12 +388,13 @@ async function startMedia(s){
  try{
   s.ac=new (window.AudioContext||window.webkitAudioContext)()
   s.ac.resume().catch(()=>{})
-  let stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:20},facingMode:'user'},audio:{echoCancellation:true}})
+  let stream=await navigator.mediaDevices.getUserMedia({video:s.audioOnly?false:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:20},facingMode:'user'},audio:{echoCancellation:true}})
   if(session!==s){stream.getTracks().forEach(t=>t.stop());return}
   $('near').srcObject=s.stream=stream
 
 
-  show('cam',true);show('mute',true);txt('mute','Mikrofon');txt('cam','Kamera')
+  show('cam',!s.audioOnly);show('mute',true);txt('mute','Mikrofon');txt('cam','Kamera')
+  if(!s.offer&&!s.via&&(s.audioOnly||state.remote||guestDirect)){post(s.peer,{type:'offer',sdp:'',via:true,audioOnly:s.audioOnly,id:s.id});return}
   if(s.via){relayMedia(s,true);return}
   if(!window.RTCPeerConnection){if(s.offer){relayMedia(s,true);return}post(s.peer,{type:'offer',sdp:'',via:true,id:s.id});return}
   let pc=s.pc=new RTCPeerConnection({iceServers:[]})
@@ -462,7 +429,7 @@ function relayMedia(s,notify){
  $('remote').srcObject=null;show('remote',false);show('still',true)
  let canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
  canvas.width=320;canvas.height=240
- s.frames=setInterval(()=>{
+ if(!s.audioOnly)s.frames=setInterval(()=>{
   if(session!==s||!s.stream.getVideoTracks()[0].enabled||!$('near').videoWidth)return
   ctx.drawImage($('near'),0,0,320,240)
   let b=canvas.toDataURL('image/jpeg',.45).split(',')[1]
@@ -492,14 +459,14 @@ function receiveMedia(s,o){
   let src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination)
   let start=s.next>=ac.currentTime?s.next:ac.currentTime+.09;src.start(start);s.next=start+b.duration;s.receivedAudio=true
  }
- clearTimeout(s.timer);txt('videoState','Nebenstelle '+extLabel(s.peer)+' · Video über Anlage')
+ clearTimeout(s.timer);if(s.audioOnly){txt("videoState",ui[16]+" · "+extLabel(s.peer));return}txt('videoState','Nebenstelle '+extLabel(s.peer)+' · Video über Anlage')
 }
 
 function signal(id,o){
  if(typeof o.id!=='string'||o.id.length!==18)return
  if(o.type==='offer'&&typeof o.sdp==='string'){
   if(session||page==='talk'||document.hidden){post(id,{type:'busy',id:o.id});return}
-  go('chat');$('peer').value=id;draw();session={id:o.id,peer:id,offer:o.sdp,via:!!o.via};stage(true);return
+  go('chat');$('peer').value=id;draw();session={audioOnly:!!o.audioOnly,id:o.id,peer:id,offer:o.sdp,via:!!o.via};stage(true);return
  }
  let s=session;if(!s||s.id!==o.id||id!==s.peer)return
  if(o.type==='relay'&&s.stream){relayMedia(s,false);return}
@@ -508,5 +475,6 @@ function signal(id,o){
  if(o.type==='bye'||o.type==='busy'){endVideo(false);txt('chatnote',o.type==='busy'?'Besetzt.':'Gespräch beendet.')}
 }
 
+/*INVITES*/
 init();go('home');refresh();setInterval(refresh,400);setInterval(()=>{if(session)pollRoom()},40);setInterval(()=>{if(!session)pollRoom()},280)
 </script></html>

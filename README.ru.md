@@ -12,7 +12,7 @@
 
 ## Скачать приложения для Android
 
-[**Qsip Box 0.5.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.5.0-Plus.apk) · [**Qsip Plus 0.8.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
+[**Qsip Box 0.6.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.6.0-Plus.apk) · [**Qsip Plus 0.8.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
 
 Тестовые сборки для Android 8 и новее, ARM64 и актуального WebView. Plus можно установить рядом с Intl. Данные хранятся раздельно. Перед удалением старой версии экспортируйте записи.
 
@@ -33,10 +33,12 @@
 ## Первый звонок с двух телефонов
 
 1. Подключите телефоны к общей доверенной частной сети Wi-Fi. В настройках Box откройте внутренние номера. Звезда обозначает основной телефон. Добавьте гостей и запустите АТС без оператора.
-2. Нажмите QR рядом с гостем на основном телефоне. В свободном аккаунте Plus отсканируйте код SIP. Проверьте локальный адрес, порт UDP 5098 и номер. Прочтите предупреждение о звуке без шифрования, подключитесь и позвоните на основной номер.
-3. Для чата и видео отсканируйте отдельный код Box в чате гостевого устройства без запуска второй АТС. Оба кода содержат многоразовые данные входа. Храните их в секрете и меняйте пароли для отзыва доступа.
+2. В профиле гостя создайте одноразовый QR-код, отправьте его лично или сохраните PNG. На втором телефоне отсканируйте код в Qsip Box 0.6.0 или откройте изображение из галереи.
+3. Гость сразу может связаться с хозяином. Разрешите общение с одобренными гостями или отключите его. После отключения нужен новый код. Локальные данные SIP вводятся в Plus отдельно вручную.
 
-![Qsip Box · Первый звонок с двух телефонов](docs/directory.png)
+Запустите прямой центр в расширенных настройках без внешней линии или посредника. Для звонков, видео и чата телефон должен быть доступен по TCP 5100. NAT, фильтрация или смена адреса могут помешать подключению.
+
+![Qsip Box · Первый звонок с двух телефонов](docs/direct.png)
 
 ## Можно ли подключить линию NGN?
 
@@ -58,6 +60,6 @@
 
 Оба приложения используют PJSIP. Box поддерживает G.711 A-law и μ-law, G.722 и Opus при наличии в сборке. Plus также предлагает iLBC, GSM и Speex. Выбор зависит от сборки и собеседника. В отчёте укажите модель, версию Android, тип сети и шаги воспроизведения. Удалите пароли, коды подключения и личные данные.
 
-[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results-directory.txt) · [Security](SECURITY.md) · [QR](DIRECTORY.md)
+[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results-0.6.txt) · [Security](SECURITY.md) · [QR](DIRECTORY.md)
 
 GPL v2 [COPYING](COPYING) · Vazirmatn [OFL](assets/OFL.txt) · [PJPROJECT 2.17, OpenSSL 3.5.5, Opus 1.5.2](vendor-src/SHA256SUMS)

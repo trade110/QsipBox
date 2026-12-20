@@ -12,7 +12,7 @@ Machen Sie ein Android-Telefon zur kleinen Telefonanlage für Büro oder Zuhause
 
 ## Android-Apps herunterladen
 
-[**Qsip Box 0.5.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.5.0-Plus.apk) · [**Qsip Plus 0.8.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
+[**Qsip Box 0.6.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.6.0-Plus.apk) · [**Qsip Plus 0.8.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
 
 Testversionen für Android ab Version 8, ARM64 und aktuelles WebView. Plus und Intl verwenden getrennte Daten und können gleichzeitig installiert sein. Exportieren Sie Aufnahmen vor der Deinstallation.
 
@@ -33,10 +33,12 @@ Testversionen für Android ab Version 8, ARM64 und aktuelles WebView. Plus und I
 ## Erster Anruf mit zwei Geräten
 
 1. Alle Geräte mit demselben vertrauenswürdigen privaten WLAN verbinden. In Box unter Einrichten die Nebenstellen verwalten. Das Hauptgerät ist mit einem Stern markiert. Gäste hinzufügen und ohne Anbieter starten.
-2. Am Hauptgerät neben dem Gast auf QR tippen. Den SIP-Code in einem freien Plus-Konto scannen. Lokale Adresse, UDP-Port 5098 und Nummer prüfen. Warnung zum unverschlüsselten Ton lesen, verbinden und die Zentrale anrufen.
-3. Für Chat und Video den separaten Box-Code im Chat des Gastgeräts scannen. Keine zweite Anlage starten. Beide Codes enthalten wiederverwendbare Zugangsdaten. Geheim halten und Passwörter wechseln, um den Zugang zu entziehen.
+2. Im Gastprofil einen einmaligen QR-Code erstellen und privat teilen oder als PNG speichern. Auf dem zweiten Handy mit Qsip Box 0.6.0 scannen oder das Bild aus der Galerie öffnen.
+3. Der Gast erreicht sofort die Zentrale. Kontakte zu freigegebenen Gästen erlauben oder die Verbindung trennen. Danach ist ein neuer Code nötig. Lokale SIP-Daten in Plus separat von Hand eintragen.
 
-![Qsip Box · Erster Anruf mit zwei Geräten](docs/directory.png)
+Unter erweiterten Einstellungen die direkte Zentrale ohne Amtsleitung oder externen Vermittler starten. Sprache, Video und Chat benötigen eine erreichbare Telefonadresse über TCP 5100. Netzfilter, NAT oder Adresswechsel können die Verbindung verhindern.
+
+![Qsip Box · Erster Anruf mit zwei Geräten](docs/direct.png)
 
 ## Kann ich eine NGN-Leitung nutzen?
 
@@ -58,6 +60,6 @@ Antippen öffnet den Chat. Der Nachrichtentext bleibt verborgen. Mit der Home-Ta
 
 Beide Apps nutzen PJSIP. Box unterstützt je nach Build G.711 A-law und μ-law, G.722 und Opus. Plus bietet zusätzlich iLBC, GSM und Speex. Die Codec-Wahl hängt auch von der Gegenstelle ab. Für Fehlerberichte Gerätemodell, Android-Version, Netztyp und Schritte zur Reproduktion angeben. Passwörter, Codes und persönliche Daten entfernen.
 
-[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results-directory.txt) · [Security](SECURITY.md) · [QR](DIRECTORY.md)
+[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results-0.6.txt) · [Security](SECURITY.md) · [QR](DIRECTORY.md)
 
 GPL v2 [COPYING](COPYING) · Vazirmatn [OFL](assets/OFL.txt) · [PJPROJECT 2.17, OpenSSL 3.5.5, Opus 1.5.2](vendor-src/SHA256SUMS)

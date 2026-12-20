@@ -12,7 +12,7 @@
 
 ## 下载安卓安装包
 
-[**Qsip Box 0.5.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.5.0-Plus.apk) · [**Qsip Plus 0.8.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
+[**Qsip Box 0.6.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.6.0-Plus.apk) · [**Qsip Plus 0.8.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
 
 实验版适用于 Android 8 及以上的 ARM64 设备，请更新 Android System WebView。Plus 与 Intl 可以共存，数据各自独立。卸载旧版前请先导出录音。
 
@@ -33,10 +33,12 @@
 ## 两部手机完成首次通话
 
 1. 将手机连接到同一可信私人 Wi-Fi。在 Box 设置中打开“管理分机”，星号标记主机。添加访客后选择“仅限内线，无需运营商”。
-2. 在主机首页点击访客旁的 QR。在 Plus 的空白 SIP 账户中扫描 SIP 码。核对本地地址、UDP 端口 5098 和分机号。阅读语音未加密警告后连接并拨打主机号码。
-3. 聊天和视频请在访客 Box 聊天页扫描单独的 Box 码，无需启动第二台交换机。两个码均包含可重复使用的凭据。请妥善保密，更换密码可撤销访问权限。
+2. 打开访客资料，创建一次性二维码并私下分享或保存为 PNG。另一部手机使用 Qsip Box 0.6.0 扫码或从相册选择图片。
+3. 访客可以立即联系主机。主机可允许访客联系其他已批准成员或断开连接。断开后需要新邀请。请在 Plus 中单独手动输入本地 SIP 账号信息。
 
-![Qsip Box · 两部手机完成首次通话](docs/directory.png)
+在高级设置中启动手机直连中心，无需外线或外部中继。语音、视频和聊天需要可以通过 TCP 5100 访问的手机地址。运营商 NAT、网络过滤或地址变化可能导致连接失败。
+
+![Qsip Box · 两部手机完成首次通话](docs/direct.png)
 
 ## 能接入 NGN 线路吗？
 
@@ -58,6 +60,6 @@
 
 两款应用均使用 PJSIP。Box 可使用 G.711 A-law 和 μ-law、G.722 以及 Opus。Plus 还提供 iLBC、GSM 和 Speex 配置。实际编解码器取决于构建版本和对端支持。反馈问题时请提供机型、Android 版本、网络类型和复现步骤，删除密码、连接码和个人信息。
 
-[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results-directory.txt) · [Security](SECURITY.md) · [QR](DIRECTORY.md)
+[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results-0.6.txt) · [Security](SECURITY.md) · [QR](DIRECTORY.md)
 
 GPL v2 [COPYING](COPYING) · Vazirmatn [OFL](assets/OFL.txt) · [PJPROJECT 2.17, OpenSSL 3.5.5, Opus 1.5.2](vendor-src/SHA256SUMS)

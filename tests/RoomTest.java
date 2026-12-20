@@ -13,10 +13,14 @@ class RoomTest {
   SSLContext ctx=SSLContext.getInstance("TLS");ctx.init(km.getKeyManagers(),null,null);
   String pin=Room.fingerprint((X509Certificate)store.getCertificate("room"));
   Room h=new Room("200"),x=new Room("201"),y=new Room("202");
-  Room.run(()->h.serve(ctx,ip,a,b));Thread.sleep(450);
-  Room wrong=new Room("201");wrong.join(ip,a,"invalid",new Socket());check(wrong.online.isEmpty());
+  h.configure("200,201,202",new String[2]);h.pin=pin;
+  Room.run(()->h.serve(ctx,ip,"",""));Thread.sleep(450);
+  final String one=h.invite("201","",5,2).split("/")[3],two=h.invite("202","",5,2).split("/")[3];
+  Room wrong=new Room("201");wrong.join(ip,one,"invalid",new Socket());check(wrong.online.isEmpty());
   Room bad=new Room("201");bad.join(ip,b,pin,new Socket());check(bad.online.isEmpty());
-  Room.run(()->x.join(ip,a,pin,new Socket()));Room.run(()->y.join(ip,b,pin,new Socket()));
+  Room.run(()->x.join(ip,one,pin,new Socket()));Room.run(()->y.join(ip,two,pin,new Socket()));
+  for(int n=0;n<50&&h.waiting.size()!=2;n++)Thread.sleep(80);
+  h.decide("201",true);h.decide("202",true);
   for(int i=0;i<50&&!x.online.equals("200,201,202");i++)Thread.sleep(80);
   check(x.online.equals("200,201,202"));System.out.println("TLS pin, secret rejection and presence OK");
   x.send("202","سلام");y.send("200","hello");h.send("201","offer");

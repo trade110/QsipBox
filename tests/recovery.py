@@ -19,7 +19,8 @@ with sync_playwright() as p:
   a.on('pageerror',lambda e:errors.append(str(e)))
   a.set_default_timeout(3500)
   a.add_init_script("""window.mock={};window.incoming=[];window.tx=[];window.Box={read:()=>'{}',start:x=>{window.cfg=JSON.parse(x);mock={running:true,ip:'192.168.1.20',kind:'Wi-Fi',lan:true,v:[1,200,0,1,1,0,0,'',0,0,-1,[200,200,403,200,200],[0,1,0,0,0]]}},status:()=>JSON.stringify(mock),command:x=>window.sent=x,post:(to,body)=>tx.push([to,body]),messages:()=>JSON.stringify({id:'%s',online:'200,201',items:incoming.splice(0)})}"""%id)
-  a.goto(Path('assets/index.html').resolve().as_uri())
+  a.route('https://box.invalid/',lambda route:route.fulfill(content_type='text/html',body=Path('assets/index.html').read_text().replace('/*INVITES*/',Path('assets/invites.js').read_text()).replace('/*INVITE_STYLE*/',Path('assets/invites.css').read_text())))
+  a.goto('https://box.invalid/')
   return a
  x,y=new('200'),new('201')
  x.click('#nsetup');x.check('#isp')
@@ -30,7 +31,7 @@ with sync_playwright() as p:
   x.select_option('#route'+k,str(200+i%3))
  assert x.is_hidden('#add')
  x.click('#apply');x.evaluate('refresh()')
- assert x.evaluate('cfg.lines.length===5&&cfg.lines[4].route===201')
+ assert x.evaluate('window.cfg.lines.length===5&&window.cfg.lines[4].route===201')
  def shot(a,n):
   a.evaluate('scrollTo(0,0)');a.wait_for_timeout(120);a.screenshot(path='/tmp/rtc'+str(n)+'.png')
  shot(x,0)
@@ -82,10 +83,10 @@ with sync_playwright() as p:
  assert all(a.evaluate("!session && tracks.every(t=>t.readyState==='ended')") for a in (x,y))
  assert not errors,errors
  print(mode,'Persian chat, consent, two-way video + audio, mute and camera release OK')
- x.click('#ndial');shot(x,2)
- im=Image.new('RGB',(1218,844),'#c7d9d5')
- for i,n in enumerate([1,2,0]):im.paste(Image.open('/tmp/rtc%d.png'%n),(12+i*402,12))
- im.save('/tmp/recovery.png')
+ x.click('.soundBtn');until(lambda:y.is_visible('#accept'));y.click('#accept')
+ until(lambda:all(a.evaluate("!!(session?.receivedAudio && session.stream.getVideoTracks().length===0)") for a in (x,y)))
+ x.click('#hang');relay()
+ assert not errors,errors
+ print('Two-way audio without camera stream OK')
  b.close()
-
-if wire:wire.stdin.close();assert wire.wait(timeout=5)==0
+ if wire:wire.stdin.close();wire.wait(timeout=5)

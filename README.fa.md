@@ -12,7 +12,7 @@
 
 ## دانلود برنامه‌های اندروید
 
-[**Qsip Box 0.5.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.5.0-Plus.apk) · [**Qsip Plus 0.8.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
+[**Qsip Box 0.6.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.6.0-Plus.apk) · [**Qsip Plus 0.8.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
 
 نسخه‌های آزمایشی برای اندروید ۸ به بالا، پردازندهٔ ARM64 و WebView به‌روز هستند. نسخهٔ Plus با فضای ذخیره‌سازی جدا کنار Intl نصب می‌شود. پیش از حذف نسخهٔ قدیمی از ضبط‌ها خروجی بگیرید.
 
@@ -33,10 +33,12 @@
 ## اولین تماس با دو گوشی
 
 1. گوشی‌ها را به یک وای‌فای خصوصی و مورد اعتماد وصل کنید. در باکس از «راه‌اندازی» وارد «مدیریت داخلی‌ها» شوید. ردیف ستاره‌دار میزبان است. مهمان‌ها را اضافه کنید و «فقط داخلی، بدون خط شهری» را بزنید.
-2. در صفحهٔ خانهٔ میزبان، کنار شمارهٔ مهمان QR را بزنید. در یک حساب خالی SIP در پلاس، کد صوتی را اسکن کنید. آدرس محلی، پورت UDP شمارهٔ ۵۰۹۸ و شمارهٔ داخلی را بررسی کنید. پیش از اتصال، هشدار صدای بدون رمزنگاری را بخوانید و سپس به شمارهٔ میزبان زنگ بزنید.
-3. برای چت و تصویر، در بخش گفت‌وگوی باکس مهمان، کد جداگانهٔ Box را اسکن کنید. مرکز دوم را روشن نکنید. هر دو کد حاوی رمز قابل استفادهٔ مجدد هستند. آن‌ها را محرمانه نگه دارید و برای لغو دسترسی رمزها را تغییر دهید.
+2. صفحهٔ مهمان را باز کنید و دعوت یک‌بارمصرف را خصوصی بفرستید یا تصویر آن را ذخیره کنید. روی گوشی دوم با باکس ۰٫۶٫۰ کد را اسکن یا از گالری انتخاب کنید.
+3. مهمان فوراً به میزبان وصل می‌شود. میزبان می‌تواند ارتباط با دیگر افراد تأییدشده را مجاز کند یا اتصال را ببندد. بعد از قطع، دعوت تازه لازم است. برای SIP محلی، اطلاعات جداگانه را دستی در پلاس وارد کنید.
 
-![Qsip Box · اولین تماس با دو گوشی](docs/directory.png)
+از «تنظیمات پیشرفته» گزینهٔ «شروع مرکز مستقیم» را انتخاب کنید. صدا، تصویر و چت بدون ترانک و سرور واسط به آدرس قابل دسترس گوشی روی TCP 5100 نیاز دارد. محدودیت اپراتور یا تغییر آدرس ممکن است اتصال را قطع کند. [راهنمای فارسی](DIRECT-0.6.fa.md)
+
+![Qsip Box · اولین تماس با دو گوشی](docs/direct.png)
 
 ## آیا می‌توانم خط NGN وصل کنم؟
 
@@ -58,6 +60,6 @@
 
 هر دو برنامه از PJSIP استفاده می‌کنند. باکس در صورت پشتیبانی از G.711 با دو حالت A-law و μ-law، کدک G.722 و Opus استفاده می‌کند. پلاس پروفایل‌های iLBC، GSM و Speex را هم دارد. انتخاب نهایی به نسخهٔ ساخته‌شده و طرف مقابل بستگی دارد. برای گزارش ایراد، مدل گوشی، نسخهٔ اندروید، نوع شبکه و مراحل تکرار مشکل را بنویسید. رمز، کد اتصال و اطلاعات شخصی را حذف کنید.
 
-[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results-directory.txt) · [Security](SECURITY.md) · [QR](DIRECTORY.md)
+[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results-0.6.txt) · [Security](SECURITY.md) · [QR](DIRECTORY.md)
 
 GPL v2 [COPYING](COPYING) · Vazirmatn [OFL](assets/OFL.txt) · [PJPROJECT 2.17, OpenSSL 3.5.5, Opus 1.5.2](vendor-src/SHA256SUMS)

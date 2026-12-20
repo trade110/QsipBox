@@ -60,7 +60,72 @@ public class Home extends Activity{
   if(checkSelfPermission("android.permission.CAMERA")==0&&checkSelfPermission("android.permission.RECORD_AUDIO")==0&&!isFinishing())req.grant(req.getResources());
   else req.deny();
  }
+ byte[] saving;
+ void problem(){runOnUiThread(()->web.evaluateJavascript("alert(dict[11])",null));}
+ protected void onActivityResult(int code,int result,Intent data){
+  super.onActivityResult(code,result,data);
+  byte[] png=saving;saving=null;
+  if(result!=RESULT_OK||data==null||data.getData()==null)return;
+  android.net.Uri uri=data.getData();
+  if(!"content".equals(uri.getScheme()))return;
+  Room.run(()->{
+   try{
+    if(code==71&&png!=null){
+     try(OutputStream out=getContentResolver().openOutputStream(uri)){out.write(png);}
+    }else if(code==72){
+     android.graphics.BitmapFactory.Options opts=new android.graphics.BitmapFactory.Options();opts.inJustDecodeBounds=true;
+     try(InputStream in=getContentResolver().openInputStream(uri)){android.graphics.BitmapFactory.decodeStream(in,null,opts);}
+     int n=Math.max(opts.outWidth,opts.outHeight);if(n<1||n>20000)throw new IOException();
+     opts.inJustDecodeBounds=false;opts.inSampleSize=1;while(n/opts.inSampleSize>1600)opts.inSampleSize*=2;
+     try(InputStream in=getContentResolver().openInputStream(uri)){
+      android.graphics.Bitmap b=android.graphics.BitmapFactory.decodeStream(in,null,opts);
+      ByteArrayOutputStream out=new ByteArrayOutputStream();b.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);b.recycle();
+      String img=Base64.encodeToString(out.toByteArray(),2);
+      runOnUiThread(()->web.evaluateJavascript("imageScan('"+img+"')",null));
+     }
+    }
+   }catch(Exception e){problem();}
+  });
+ }
  public class Interface {
+  @JavascriptInterface public String directAddress(){
+   try{
+    android.net.ConnectivityManager cm=getSystemService(android.net.ConnectivityManager.class);
+    String fallback="";
+    for(android.net.LinkAddress link:cm.getLinkProperties(cm.getActiveNetwork()).getLinkAddresses()){
+     java.net.InetAddress a=link.getAddress();
+     if(a.isLinkLocalAddress()||a.isLoopbackAddress()||a.isAnyLocalAddress())continue;
+     byte[] bytes=a.getAddress();
+     if(bytes.length==16){if((bytes[0]&224)==32)return a.getHostAddress().split("%")[0];continue;}
+     if(!a.isSiteLocalAddress()&&!(bytes[0]==100&&(bytes[1]&192)==64))fallback=a.getHostAddress();
+    }
+    return fallback;
+   }catch(Exception e){return "";}
+  }
+  @JavascriptInterface public String options(){return getSharedPreferences("invites",0).getString("settings","{}");}
+  @JavascriptInterface public void optionsSave(String settings){getSharedPreferences("invites",0).edit().putString("settings",settings).apply();}
+  @JavascriptInterface public void pickImage(){runOnUiThread(()->{
+   try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),72);}catch(Exception e){problem();}
+  });}
+  @JavascriptInterface public void exportQR(String value,boolean save){
+   if(value.length()>1500000)return;
+   runOnUiThread(()->{try{
+    byte[] png=Base64.decode(value,2);
+    if(png.length<8||png[0]!=-119||png[1]!=80||png[2]!=78||png[3]!=71)return;
+    if(save){
+     saving=png;startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/png").putExtra(Intent.EXTRA_TITLE,"QsipBox.png"),71);
+    }else{
+     android.net.Uri u=Invites.write(Home.this,png);
+     Intent send=new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM,u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+     send.setClipData(ClipData.newUri(getContentResolver(),"Qsip Box",u));startActivity(Intent.createChooser(send,"Qsip Box"));
+    }
+   }catch(Exception e){problem();}});
+  }
+  @JavascriptInterface public String invite(String id,String addr,int minutes,int grace){
+   Room r=room();return r==null?"":r.invite(id,addr,minutes,grace);
+  }
+  @JavascriptInterface public void decide(String id,boolean allow){Room r=room();if(r!=null)r.decide(id,allow);}
+
   @JavascriptInterface public void reading(String peer){if(visible)ChatAlert.read(Home.this,peer);}
   @JavascriptInterface public void alerts(){runOnUiThread(()->Updates.menu(Home.this));}
 
@@ -74,16 +139,19 @@ public class Home extends Activity{
   }
   @JavascriptInterface public void join(String code){
    if(Router.current!=null)return;
-   leave();String[] f=code.split("/");
-   if(f.length!=4||!f[1].matches("20[1-8]")||!f[2].matches("[A-Za-z0-9]{18}")||!f[3].matches("[0-9a-f]{32}"))return;
-   Room g=new Room(f[1]);guest=g;ChatAlert.watch(Home.this,g);
+   String[] f=code.split("/");
+   if(f.length!=6||!"QB2".equals(f[0])||!f[2].matches("20[1-8]")||!f[3].matches("[a-f0-9]{32}")||!f[4].matches("[0-9a-f]{32}"))return;
+   boolean remote=!f[5].equals("-");
+   if(remote&&(!Room.endpoint(f[1])||!"D".equals(f[5])))return;
+   leave();Room g=new Room(f[2]);guest=g;ChatAlert.watch(Home.this,g);
    runOnUiThread(()->{if(guest==g){Live.start(Home.this);Updates.permission(Home.this);}});
    Room.run(()->{
     try{
+     if(remote){g.join(f[1],f[3],f[4],new java.net.Socket());return;}
      android.net.ConnectivityManager cm=getSystemService(android.net.ConnectivityManager.class);
      android.net.Network net=cm.getActiveNetwork();android.net.NetworkCapabilities n=cm.getNetworkCapabilities(net);
-     if(n==null||!n.hasTransport(1)||n.hasTransport(4)||!android.util.Patterns.IP_ADDRESS.matcher(f[0]).matches()||!java.net.InetAddress.getByName(f[0]).isSiteLocalAddress())throw new IOException();
-     g.join(f[0],f[2],f[3],net.getSocketFactory().createSocket());
+     if(n==null||!n.hasTransport(1)||n.hasTransport(4)||!android.util.Patterns.IP_ADDRESS.matcher(f[1]).matches()||!java.net.InetAddress.getByName(f[1]).isSiteLocalAddress())throw new IOException();
+     g.join(f[1],f[3],f[4],net.getSocketFactory().createSocket());
     }catch(Exception e){g.issue=Lang.t("وای‌فای خصوصی و آدرس مرکز را بررسی کنید");}
     finally{runOnUiThread(()->{if(guest==g)Live.end(Home.this);});}
    });
@@ -92,7 +160,7 @@ public class Home extends Activity{
    Room r=room();if(r==null)return "{}";
    try{
     java.util.List<String> recv=new java.util.ArrayList<>();r.inbox.drainTo(recv,20);
-    return new JSONObject().put("id",r.me).put("online",r.online).put("numbers",r.numbers).put("issue",Lang.t(r.issue)).put("pin",r.pin).put("items",new JSONArray(recv)).toString();
+    return new JSONObject().put("id",r.me).put("states",r.states()).put("online",r.online).put("numbers",r.numbers).put("issue",Lang.t(r.issue)).put("pin",r.pin).put("items",new JSONArray(recv)).toString();
    }catch(Exception e){return "{}";}
   }
   @JavascriptInterface public void post(String to,String body){
@@ -145,7 +213,7 @@ public class Home extends Activity{
   web.addJavascriptInterface(new Interface(),"Box");
   try{
    String html=new String(asset(Lang.file()),StandardCharsets.UTF_8).replace("url(vazir.ttf)","url(data:font/ttf;base64,"+Base64.encodeToString(asset("vazir.ttf"),2)+")");
-   html=html.replace("/*PAIR_LIB*/",new String(asset("pair-lib.js"),StandardCharsets.UTF_8));
+   html=html.replace("/*INVITES*/",new String(asset("invites.js"),StandardCharsets.UTF_8)).replace("/*INVITE_STYLE*/",new String(asset("invites.css"),StandardCharsets.UTF_8)).replace("/*PAIR_LIB*/",new String(asset("pair-lib.js"),StandardCharsets.UTF_8));
       web.loadDataWithBaseURL("https://box.invalid/",html,"text/html","UTF-8",null);
   }catch(Exception e){finish();}
  }

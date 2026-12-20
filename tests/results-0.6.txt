@@ -1,0 +1,20 @@
+Generating 256 bit EC (secp256r1) key pair and self-signed certificate (SHA384withECDSA) with a validity of 2 days
+	for: CN=test
+Eight TLS guests with variable-length directory, 910001 to 12345678 passed
+Direct IPv6, pending isolation, revoke and replay passed
+Generating 256 bit EC (secp256r1) key pair and self-signed certificate (SHA384withECDSA) with a validity of 2 days
+	for: CN=test
+TLS pin, secret rejection and presence OK
+200 -> 201 -> 202 -> 200 confidential transport and UTF-8 chat routing OK
+Routing messages and media through Room.java using TLS
+UI five lines and handset selection OK
+Video fallback after simulated ICE interruption OK
+Simulated ICE Persian chat, consent, two-way video + audio, mute and camera release OK
+Two-way audio without camera stream OK
+index OK
+en OK
+de OK
+ar OK
+fr OK
+ru OK
+zh OK

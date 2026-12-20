@@ -14,7 +14,7 @@ Turn one Android phone into a small telephone exchange. On the same private Wi-F
 
 ## Download Android APKs
 
-[**Qsip Box 0.5.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.5.0-Plus.apk) · [**Qsip Plus 0.8.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
+[**Qsip Box 0.6.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.6.0-Plus.apk) · [**Qsip Plus 0.8.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
 
 Experimental builds for Android 8 or later, ARM64 and an up-to-date Android System WebView. Plus installs alongside Intl with separate data. Export recordings before removing an older app.
 
@@ -35,10 +35,12 @@ Experimental builds for Android 8 or later, ARM64 and an up-to-date Android Syst
 ## First call on two phones
 
 1. Connect the phones to the same trusted private Wi-Fi. In Box → Setup → Manage extensions, edit the starred host and add guests. Choose Internal only to start without a carrier.
-2. On the host, tap QR beside a guest. In an empty Qsip Plus SIP account, scan the SIP code. Check the local address, UDP port 5098 and number. Review the unencrypted audio warning before connecting. Call the host number.
-3. For chat and video, scan the separate Box code in guest Box → Chat. Do not start another PBX. Both codes contain reusable credentials. Keep them private and rotate passwords to revoke access.
+2. Open a guest profile, create a one-use QR and share it privately or save the PNG. On the other phone, use Qsip Box 0.6.0 to scan it or open the image from the gallery.
+3. The guest can contact the host immediately. Approve access to other approved guests or disconnect. After disconnection, issue a new invitation. For local SIP in Qsip Plus, enter the separate account details manually.
 
-![Qsip Box · First call on two phones](docs/directory.png)
+Advanced settings → Start direct hub runs on the phone without a trunk or external relay. Direct voice, video and chat require a reachable phone address on TCP 5100. Carrier NAT, filtering or an address change can prevent connection.
+
+![Qsip Box · First call on two phones](docs/direct.png)
 
 ## Can I connect an NGN line?
 
@@ -60,7 +62,7 @@ Tap a chat alert to open the conversation. Alerts omit message text. Use Home to
 
 Both apps use PJSIP. Box prioritizes G.711 A-law and μ-law, G.722 and Opus where available. Plus also offers iLBC, GSM and Speex profiles. Actual codec selection depends on the build and peer. Report issues with device model, Android version, network type and reproducible steps. Remove passwords, pairing codes and personal data.
 
-[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results-directory.txt) · [Security](SECURITY.md) · [QR](DIRECTORY.md)
+[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results-0.6.txt) · [Security](SECURITY.md) · [QR](DIRECTORY.md)
 
 GPL v2 [COPYING](COPYING) · Vazirmatn [OFL](assets/OFL.txt) · [PJPROJECT 2.17, OpenSSL 3.5.5, Opus 1.5.2](vendor-src/SHA256SUMS)
 
@@ -69,7 +71,7 @@ GPL v2 [COPYING](COPYING) · Vazirmatn [OFL](assets/OFL.txt) · [PJPROJECT 2.17,
 - [pbx.c](pbx.c) implements SIP registration, routing and audio bridging. [bridge.c](bridge.c) exposes the C engine through JNI.
 - [Router.java](src/Router.java) supervises Android networking and service lifecycle. [Room.java](src/Room.java) carries chat and relay data. [Home.java](src/Home.java) hosts the bundled [Persian UI](assets/index.html).
 - [Test results](tests/results.txt) and [Qsip compatibility results](tests/interop-results.txt) distinguish simulated traffic from handset testing.
-- [Pairing demo](examples/pairing_demo.py) is an isolated offline experiment. The Android apps use separate local QR codes for SIP and chat.
+- [Pairing demo](examples/pairing_demo.py) is an isolated offline experiment. QB2 codes are for Box only.
 
 No production carrier, real handset, WAN media path or direct WebRTC connection has been validated. The preview uses fictional data. Please report reproducible issues with redacted logs, OS version and network type. Never attach live credentials or pairing codes.
 

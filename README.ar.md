@@ -12,7 +12,7 @@
 
 ## تنزيل تطبيقات أندرويد
 
-[**Qsip Box 0.5.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.5.0-Plus.apk) · [**Qsip Plus 0.8.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
+[**Qsip Box 0.6.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.6.0-Plus.apk) · [**Qsip Plus 0.8.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
 
 نسخ تجريبية لأندرويد 8 فأحدث ومعالجات ARM64 وWebView محدّث. يمكن تثبيت Plus بجانب Intl ببيانات منفصلة. صدّر التسجيلات قبل حذف الإصدار القديم.
 
@@ -33,10 +33,12 @@
 ## أول مكالمة بهاتفين
 
 1. اربط الهواتف بنفس شبكة واي فاي خاصة موثوقة. في إعداد Box افتح إدارة الأرقام الداخلية. النجمة للمضيف. أضف الضيوف واختر التشغيل الداخلي بلا خط.
-2. اضغط QR بجوار الضيف على المضيف. امسح رمز SIP بحساب فارغ في Plus وتحقق من العنوان المحلي ومنفذ UDP 5098 والرقم. راجع تحذير الصوت غير المشفر ثم اتصل برقم المضيف.
-3. للدردشة والفيديو امسح رمز Box المنفصل من دردشة الضيف دون تشغيل سنترال آخر. الرمزان يحتويان على بيانات دخول قابلة لإعادة الاستخدام. احفظهما بسرية وغيّر كلمات المرور لإلغاء الوصول.
+2. افتح ملف الضيف وأنشئ دعوة QR لمرة واحدة وشاركها بشكل خاص أو احفظ الصورة. على الهاتف الثاني امسح الرمز أو اختر الصورة من المعرض باستخدام Qsip Box 0.6.0.
+3. يتصل الضيف بالمضيف فورًا. اسمح له بالتواصل مع الضيوف المعتمدين أو اقطع الاتصال. بعد الانقطاع يلزم رمز جديد. أدخل بيانات SIP المحلية بشكل منفصل في Plus يدويًا.
 
-![Qsip Box · أول مكالمة بهاتفين](docs/directory.png)
+من الإعدادات المتقدمة شغّل المركز المباشر على الهاتف بلا خط أو وسيط. تتطلب المكالمات والفيديو والدردشة عنوانًا متاحًا عبر TCP 5100. قد تمنع قيود الشبكة أو تغيّر العنوان الاتصال.
+
+![Qsip Box · أول مكالمة بهاتفين](docs/direct.png)
 
 ## هل يمكن ربط خط NGN؟
 
@@ -58,6 +60,6 @@
 
 يستخدم التطبيقان PJSIP. يدعم Box حسب التوافر G.711 بنوعيه A-law وμ-law وG.722 وOpus. يضيف Plus خيارات iLBC وGSM وSpeex. يعتمد الترميز على البناء والطرف الآخر. أرفق طراز الجهاز وإصدار أندرويد ونوع الشبكة وخطوات تكرار المشكلة دون كلمات مرور أو رموز أو بيانات شخصية.
 
-[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results-directory.txt) · [Security](SECURITY.md) · [QR](DIRECTORY.md)
+[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results-0.6.txt) · [Security](SECURITY.md) · [QR](DIRECTORY.md)
 
 GPL v2 [COPYING](COPYING) · Vazirmatn [OFL](assets/OFL.txt) · [PJPROJECT 2.17, OpenSSL 3.5.5, Opus 1.5.2](vendor-src/SHA256SUMS)

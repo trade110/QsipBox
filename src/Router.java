@@ -62,6 +62,19 @@ public class Router extends Service{
  void open(String data){
   try{
    JSONObject o=new JSONObject(data);
+   if(o.optBoolean("remoteOnly")){
+    JSONArray d=o.getJSONArray("directory");if(d.length()<2||d.length()>9)throw new IllegalArgumentException();
+    String numbers="";
+    for(int i=0;i<d.length();i++){
+     String num=d.getJSONObject(i).getString("number");
+     if(!num.matches("[1-9][0-9]{0,7}"))throw new IllegalArgumentException();
+     numbers+=(i==0?"":",")+num;
+    }
+    Room hub=new Room("200");hub.configure(numbers,new String[d.length()-1]);room=hub;ChatAlert.watch(this,hub);
+    Room.run(()->{LocalRoom.host(hub,"::",null,null);if(!hub.stopped&&!ending)fail(hub.issue);});
+    snapshot=new JSONObject().put("v",new JSONArray("[1]")).put("remote",true).put("ip","").put("kind","Internet").put("lan",false).toString();
+    return;
+   }
    net=cm.getActiveNetwork();NetworkCapabilities c=cm.getNetworkCapabilities(net);
    if(c==null||c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)){fail(Lang.t("شبکه مستقیم اپراتور در دسترس نیست"));return;}
    boolean wifi=c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);

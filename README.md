@@ -1,49 +1,70 @@
-# Qsip Box and Qsip Plus
+# Qsip Box & Qsip Plus | Android SIP PBX, VoIP softphone and local chat
 
-[دانلود برنامه‌های اندروید · Android downloads](downloads/README.md) · [Softphone source](mobile/) · [Build notes](BUILD.md)
+[فارسی](README.fa.md) · **English** · [العربية](README.ar.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [简体中文](README.zh.md) · [Русский](README.ru.md)
 
-**Qsip Box 0.4.0** hosts a small Android PBX and local chat. **Qsip 0.7.0** is a separate SIP voice client. Both offer Persian, English, Arabic, French, German, Simplified Chinese and Russian.
+> **Built to break monopolies worldwide**
+>
+> **ساخته شده برای انحصار شکنی در جهان**
 
-- Open **Setup** in Box or **Settings → Advanced** in Qsip, then **Notifications and updates**. Check now or enable daily checks. Android schedules checks when network is available. The alert links to the download page and installation is manual.
-- Daily checks are off by default. When enabled, the app requests a public version file from GitHub. No account credentials, extensions, contacts or message bodies are sent with the check. GitHub receives normal connection metadata, including IP address.
-- Box hosts and guests can receive private message alerts during a live LAN session. Tapping an alert opens the conversation. Messages are session-only. No cloud push, offline delivery or cross-network roaming.
-- An ongoing notification supports each active background session. Use Home to leave the screen. Stop the PBX, leave guest chat, or disconnect SIP accounts to end the corresponding service. Force-stop, reboot, Android power management and network changes can interrupt service. Video needs the app in front. These are test builds, without a guarantee of continuous uptime or end-to-end encryption.
+Turn one Android phone into a small telephone exchange. On the same private Wi-Fi, a colleague can call your extension, send a message or start a video call. You can try all three without renting a server, buying a phone line or signing up for a cloud account.
 
-![Six localized screens](docs/intl.png)
+## Choose your app
 
-[راهنمای فارسی](docs/guide-fa.md) · [اتصال Qsip و طرح QR](docs/remote-fa.md) · [Build and tests](BUILD.md) · [Security](SECURITY.md)
+**Qsip Box** runs the PBX on extension 200. It also serves as the chat and video app on guest phones. **Qsip Plus** makes and receives SIP voice calls on up to four accounts, including extensions on a compatible Issabel or Asterisk system.
 
-![Qsip Box dashboard, dialer and chat with simulated accounts](docs/preview.png)
+## Download Android APKs
 
-## مرکز تلفن روی اندروید
+[**Qsip Box 0.4.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.4.0-Plus.apk) · [**Qsip Plus 0.7.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.7.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
 
-نسخهٔ آزمایشی ۰٫۴٫۰ برای اندروید ۸ به بالا، ARM64 و WebView به‌روز ساخته شده است. گوشی میزبان داخلی ۲۰۰ است. برای شروع، اتصال اپراتور را خاموش بگذارید و روی وای‌فای خصوصی یک حساب SIP در گوشی دیگر با شمارهٔ ۲۰۱ بسازید. آدرس و رمز را از «مشخصات اتصال گوشی‌های دیگر» بگیرید و ۲۰۰ را شماره‌گیری کنید.
+Experimental builds for Android 8 or later, ARM64 and an up-to-date Android System WebView. Plus installs alongside Intl with separate data. Export recordings before removing an older app.
 
-**هشدار امنیتی** سیگنال و صدای تماس SIP این نسخه رمزگذاری نمی‌شوند. هیچ پورتی را مستقیماً به اینترنت باز نکنید. اسکن QR امن برای حساب SIP هنوز در برنامه وجود ندارد.
+![Qsip Box & Qsip Plus | Android SIP PBX, VoIP softphone and local chat](docs/intl.png)
 
-## Core PBX capabilities
+## Inside Qsip Box
 
-| Function | Scope |
-| --- | --- |
-| Voice switchboard | Built-in 200 plus two remote LAN extensions 201 and 202 |
-| Carriers | Up to five IPv4 SIP registrations on one active network, independent inbound routing and outbound permissions |
-| Capacity | Three independent calls in loopback tests, one per extension and per trunk. A busy destination has no queue |
-| Outbound selection | Host dialer or prefixes 91 through 95 before a national number. External calling for LAN clients is opt-in |
-| Voice | PJSIP, UDP Digest registration, RTP, PCMA, PCMU, G.722 and Opus when compiled in |
-| Local chat and video | Separate Box-to-Box sessions over trusted Wi-Fi, TLS relay and WebRTC attempt with lower-resolution relay fallback |
-| Storage | Optional encrypted settings using Android Keystore. Temporary chat history |
-| Out of scope | Public SIP exposure, remote enrollment, IVR, queue, recording, emergency calling and carrier video |
+- Host extension 200 and Wi-Fi extensions 201 and 202. Three independent calls worked in a simulated test with separate destinations and lines. A busy extension has no waiting queue.
+- Register up to five SIP lines on one active IPv4 network. Set each incoming destination and decide which lines guests may use. Select an outbound line on the host or prefix the national number with 91 through 95. Carrier charges may apply.
+- Exchange session-only text messages and make one-to-one video calls. Box tries WebRTC first and can relay lower-resolution video through the host. Keep the app visible for video. Optional encrypted settings use Android Keystore.
 
-### Try it without a carrier
+## Inside Qsip Plus
 
-1. Build the lab APK using [BUILD.md](BUILD.md). Install it on the host, grant microphone and notification permissions and enable LAN extensions on private Wi-Fi.
-2. Start the switchboard with SIP trunks disabled. Open the connection details on the host.
-3. Register a SIP client on the same subnet with the displayed host IPv4, UDP port 5098, extension 201 and its individual SIP secret. Call 200 and test both directions. Use a separate lab profile.
-4. For chat or video, run Qsip Box on the second phone without starting its switchboard. Join from the chat tab with the private pairing string. It does not register a SIP account.
+- Switch accounts, hold, transfer, send DTMF, merge two calls, use voicemail, enable Do Not Disturb or request SIP 302 forwarding on compatible servers.
+- Pick phone contacts, save local contacts and import accessible call history from Android or XML. Record a single call as WAV with everyone’s prior consent. Export files or set automatic cleanup after 7, 30 or 90 days.
+- Watch microphone and speaker levels and adjust gain. Audio options include echo cancellation, noise suppression and silence detection. Device and codec support varies.
 
-A carrier must permit direct SIP registration from the chosen connection. Multiple ISP-specific access networks are not combined. The SIM-only mode serves the handset extension. The host rejects VPN transport and checks the local subnet. A generic VPN or QR alone cannot guarantee remote audio.
+## First call on two phones
 
-### Project map and verification
+1. Connect both devices to a trusted private Wi-Fi network that allows devices to reach each other. On the first, open Box → Setup, enable Wi-Fi extensions, leave carrier lines off and start the PBX.
+2. On the second phone, use a dedicated test account in Qsip Plus. Under Security, allow legacy UDP for this private test. Enter the host IPv4 shown in Box, UDP port 5098, extension 201 and its individual SIP password. Review the unencrypted connection warning. Call 200, then call 201 back.
+3. For chat and video, open Box on the second phone without starting another PBX. Paste the private code for 201 from the host’s Chat tab. Keep it secret. Chat enrollment and SIP registration are separate.
+
+![Qsip Box · First call on two phones](docs/preview.png)
+
+## Can I connect an NGN line?
+
+Only if the provider permits direct SIP registration on that connection. For an FD or TD router, use Wi-Fi. Mobile data alone serves extension 200. Box cannot combine separate ISP networks. Test with your provider before relying on it.
+
+## Privacy and current limits
+
+**Box uses unencrypted SIP over UDP and RTP audio. Keep it on a trusted LAN and never forward its ports to the Internet.** The chat relay uses TLS and the host is trusted. End-to-end encryption is not guaranteed. Plus defaults to TLS and SRTP with compatible servers and supports administrator-issued device profiles. Local call logs and recordings have no separate encryption.
+
+Internet roaming, secure QR enrollment, IVR, queues, offline messaging, emergency calling and carrier video are outside this release. Testing used simulated traffic. Physical handsets, live carriers and direct WebRTC remain unverified.
+
+## Notifications and updates
+
+In Box open Setup, or in Plus open Settings → Advanced. Choose Notifications and updates. Check manually or opt into daily GitHub checks. GitHub receives connection metadata such as IP address. The check sends no account details or messages. Installation is manual.
+
+Tap a chat alert to open the conversation. Alerts omit message text. Use Home to keep the session in the background. Force-stop, reboot, power restrictions or a network change may interrupt it.
+
+## Technical notes and contributions
+
+Both apps use PJSIP. Box prioritizes G.711 A-law and μ-law, G.722 and Opus where available. Plus also offers iLBC, GSM and Speex profiles. Actual codec selection depends on the build and peer. Report issues with device model, Android version, network type and reproducible steps. Remove passwords, pairing codes and personal data.
+
+[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results.txt) · [Security](SECURITY.md) · [QR](examples/pairing_demo.py)
+
+GPL v2 [COPYING](COPYING) · Vazirmatn [OFL](assets/OFL.txt) · [PJPROJECT 2.17, OpenSSL 3.5.5, Opus 1.5.2](vendor-src/SHA256SUMS)
+
+### Developer notes
 
 - [pbx.c](pbx.c) implements SIP registration, routing and audio bridging. [bridge.c](bridge.c) exposes the C engine through JNI.
 - [Router.java](src/Router.java) supervises Android networking and service lifecycle. [Room.java](src/Room.java) carries chat and relay data. [Home.java](src/Home.java) hosts the bundled [Persian UI](assets/index.html).
@@ -52,6 +73,4 @@ A carrier must permit direct SIP registration from the chosen connection. Multip
 
 No production carrier, real handset, WAN media path or direct WebRTC connection has been validated. The preview uses fictional data. Please report reproducible issues with redacted logs, OS version and network type. Never attach live credentials or pairing codes.
 
-### License and dependencies
-
-See [COPYING](COPYING) for the project's GPL v2 terms and [OFL](assets/OFL.txt) for Vazirmatn. PJPROJECT 2.17, OpenSSL 3.5.5 and Opus 1.5.2 retain their upstream licenses. Source archives are fetched separately and checked against [SHA256SUMS](vendor-src/SHA256SUMS). This repository contains the Box project. Qsip Mobile is a separate client.
+[راهنمای فارسی نسخهٔ قدیمی](docs/guide-fa.md) · [طرح ارتباط از راه دور](docs/remote-fa.md) · [Version manifest](updates.json)

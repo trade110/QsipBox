@@ -14,6 +14,12 @@ import javax.crypto.spec.GCMParameterSpec;
 import org.json.*;
 import java.nio.charset.StandardCharsets;
 public class Phone extends Activity {
+ PermissionRequest scan;
+ void allowScan(){
+  PermissionRequest p=scan;scan=null;if(p==null)return;
+  if(!isFinishing()&&checkSelfPermission("android.permission.CAMERA")==0)p.grant(p.getResources());else p.deny();
+ }
+ protected void onStop(){web.evaluateJavascript("closePair()",null);super.onStop();}
  static {System.loadLibrary("voice");}
  native int start(String h,String u,String p,String ca,int profile,int port,int mode,String auth,int slot,int rtp,int seconds);
  native int meter();
@@ -436,7 +442,7 @@ public class Phone extends Activity {
     }
  }
  public void onRequestPermissionsResult(int id,String[] perms,int[] g){
-   if(id==919)return;
+   if(id==921){allowScan();return;}if(id==919)return;
    if(id==87){js(Lang.t("note('وضعیت اعلان در تنظیمات اندروید قابل تغییر است')"));return;}
    if(id==76){if(g.length>0&&g[0]==0)readLog(null);else js("denied()");return;}
    String s=pending;pending=null;
@@ -473,11 +479,22 @@ public class Phone extends Activity {
     web.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i.consumeSystemWindowInsets();});
     WebSettings w=web.getSettings();w.setJavaScriptEnabled(true);w.setDomStorageEnabled(true);
     w.setAllowFileAccess(false);w.setAllowContentAccess(false);w.setBlockNetworkLoads(true);
-    web.setWebChromeClient(new WebChromeClient());
+    web.setWebChromeClient(new WebChromeClient(){
+      public void onPermissionRequest(PermissionRequest p){
+       String[] resources=p.getResources();
+       if(scan!=null||!"https".equals(p.getOrigin().getScheme())||!"qsip.invalid".equals(p.getOrigin().getHost())||
+        resources.length!=1||!resources[0].equals(PermissionRequest.RESOURCE_VIDEO_CAPTURE)){p.deny();return;}
+       scan=p;
+       if(checkSelfPermission("android.permission.CAMERA")==0)allowScan();
+       else requestPermissions(new String[]{"android.permission.CAMERA"},921);
+      }
+      public void onPermissionRequestCanceled(PermissionRequest p){if(scan==p)scan=null;}
+    });
     web.setWebViewClient(new WebViewClient(){public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}});
     web.addJavascriptInterface(new Bridge(),"SIP");
     try{
       String html=new String(asset(Lang.file()),"UTF-8").replace("url(vazir.ttf)","url(data:font/ttf;base64,"+Base64.encodeToString(asset("vazir.ttf"),2)+")");
+      html=html.replace("/*PAIR_LIB*/",new String(asset("pair-lib.js"),StandardCharsets.UTF_8));
       web.loadDataWithBaseURL("https://qsip.invalid/",html,"text/html","UTF-8",null);
     }catch(Exception e){throw new RuntimeException(e);}
     worker.post(tick);

@@ -19,3 +19,16 @@ JNIEXPORT jint JNICALL F(addLine)(JNIEnv*e,jobject self,jint slot,jobjectArray a
  for(int i=0;i<5;i++)(*e)->ReleaseStringUTFChars(e,v[i],a[i]);
  return rc;
 }
+
+JNIEXPORT jint JNICALL F(plan)(JNIEnv*e,jobject self,jobjectArray args){
+ int n=(*e)->GetArrayLength(e,args);
+ if(n<2||n>18||n%2)return -1;
+ const char *a[18];jstring v[18];int i=0,rc=-1;
+ for(;i<n;i++){
+  v[i]=(*e)->GetObjectArrayElement(e,args,i);
+  if(!v[i]||!(a[i]=(*e)->GetStringUTFChars(e,v[i],NULL)))break;
+ }
+ if(i==n)rc=pb_plan(n/2,a);
+ while(i>0){i--;(*e)->ReleaseStringUTFChars(e,v[i],a[i]);}
+ return rc;
+}

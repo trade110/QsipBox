@@ -1,7 +1,7 @@
 # Qsip Plus · Android 8+ · ARM64
 
-- [Qsip Box 0.4.0](https://github.com/trade110/QsipBox/raw/refs/heads/main/downloads/QsipBox-0.4.0-Plus.apk) — PBX and LAN chat
-- [Qsip 0.7.0](https://github.com/trade110/QsipBox/raw/refs/heads/main/downloads/Qsip-0.7.0-Plus.apk) — SIP softphone
+- [Qsip Box 0.5.0](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.5.0-Plus.apk) — PBX and LAN chat
+- [Qsip 0.8.0](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) — SIP softphone
 
 [SHA-256 checksums](SHA256SUMS)
 

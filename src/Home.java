@@ -37,7 +37,7 @@ public class Home extends Activity{
   String s=pending;pending=null;
   if(s==null||Router.current!=null)return;
   try{
-   if(checkSelfPermission("android.permission.RECORD_AUDIO")!=0){Router.error=Lang.t("مجوز میکروفون برای داخلی ۲۰۰ لازم است");return;}
+   if(checkSelfPermission("android.permission.RECORD_AUDIO")!=0){Router.error=Lang.t("مجوز میکروفون برای داخلی ۲۰۰ لازم است").replace("۲۰۰","").replace("200","");return;}
    if(new JSONObject(s).getBoolean("save"))prefs.edit().putString("line",secure(s,true)).apply();else prefs.edit().remove("line").apply();
    Router.error="";startForegroundService(new Intent(this,Router.class).putExtra("data",s));
   }catch(Exception e){Router.error=Lang.t("خطا در ذخیره یا شروع سرویس");}
@@ -47,7 +47,7 @@ public class Home extends Activity{
  void openChat(Intent i){
   if(!"chat".equals(i.getAction()))return;
   String p=i.getStringExtra("peer");
-  if(p!=null&&p.matches("20[012]"))web.evaluateJavascript("openThread('"+p+"')",null);
+  if(p!=null&&p.matches("20[0-8]"))web.evaluateJavascript("openThread('"+p+"')",null);
   i.setAction(null);
  }
  public void onNewIntent(Intent i){super.onNewIntent(i);openChat(i);}
@@ -75,7 +75,7 @@ public class Home extends Activity{
   @JavascriptInterface public void join(String code){
    if(Router.current!=null)return;
    leave();String[] f=code.split("/");
-   if(f.length!=4||!f[1].matches("20[12]")||!f[2].matches("[A-Za-z0-9]{18}")||!f[3].matches("[0-9a-f]{32}"))return;
+   if(f.length!=4||!f[1].matches("20[1-8]")||!f[2].matches("[A-Za-z0-9]{18}")||!f[3].matches("[0-9a-f]{32}"))return;
    Room g=new Room(f[1]);guest=g;ChatAlert.watch(Home.this,g);
    runOnUiThread(()->{if(guest==g){Live.start(Home.this);Updates.permission(Home.this);}});
    Room.run(()->{
@@ -92,7 +92,7 @@ public class Home extends Activity{
    Room r=room();if(r==null)return "{}";
    try{
     java.util.List<String> recv=new java.util.ArrayList<>();r.inbox.drainTo(recv,20);
-    return new JSONObject().put("id",r.me).put("online",r.online).put("issue",Lang.t(r.issue)).put("pin",r.pin).put("items",new JSONArray(recv)).toString();
+    return new JSONObject().put("id",r.me).put("online",r.online).put("numbers",r.numbers).put("issue",Lang.t(r.issue)).put("pin",r.pin).put("items",new JSONArray(recv)).toString();
    }catch(Exception e){return "{}";}
   }
   @JavascriptInterface public void post(String to,String body){
@@ -145,10 +145,11 @@ public class Home extends Activity{
   web.addJavascriptInterface(new Interface(),"Box");
   try{
    String html=new String(asset(Lang.file()),StandardCharsets.UTF_8).replace("url(vazir.ttf)","url(data:font/ttf;base64,"+Base64.encodeToString(asset("vazir.ttf"),2)+")");
-   web.loadDataWithBaseURL("https://box.invalid/",html,"text/html","UTF-8",null);
+   html=html.replace("/*PAIR_LIB*/",new String(asset("pair-lib.js"),StandardCharsets.UTF_8));
+      web.loadDataWithBaseURL("https://box.invalid/",html,"text/html","UTF-8",null);
   }catch(Exception e){finish();}
  }
  public void onBackPressed(){web.evaluateJavascript("back()",r->{if("false".equals(r))moveTaskToBack(true);});}
- public void onStop(){super.onStop();web.evaluateJavascript("hideVideo()",null);}
+ public void onStop(){web.evaluateJavascript("closePair()",null);super.onStop();web.evaluateJavascript("hideVideo()",null);}
  public void onDestroy(){ChatAlert.reading="";web.destroy();super.onDestroy();}
 }

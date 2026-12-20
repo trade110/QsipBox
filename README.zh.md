@@ -8,11 +8,11 @@
 
 ## 该安装哪个应用？
 
-**Qsip Box** 在主机上运行交换机，主机分机号为 200。访客也用 Box 聊天和视频通话。**Qsip Plus** 支持最多四个 SIP 账户的语音通话，可接入兼容的 Issabel 或 Asterisk 分机。
+**Qsip Box** 在主机上运行交换机，主机分机号为 200（默认）。访客也用 Box 聊天和视频通话。**Qsip Plus** 支持最多四个 SIP 账户的语音通话，可接入兼容的 Issabel 或 Asterisk 分机。
 
 ## 下载安卓安装包
 
-[**Qsip Box 0.4.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.4.0-Plus.apk) · [**Qsip Plus 0.7.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.7.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
+[**Qsip Box 0.5.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.5.0-Plus.apk) · [**Qsip Plus 0.8.0**](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) · [SHA-256](downloads/SHA256SUMS)
 
 实验版适用于 Android 8 及以上的 ARM64 设备，请更新 Android System WebView。Plus 与 Intl 可以共存，数据各自独立。卸载旧版前请先导出录音。
 
@@ -20,7 +20,7 @@
 
 ## Qsip Box 的功能
 
-- 主机分机为 200，Wi-Fi 分机为 201 和 202。模拟测试中，使用独立线路和不同目标完成了三路并发通话。目标忙时不提供排队。
+- 一台主机和最多八台 Wi-Fi 访客设备。分机号须为 1 至 8 位数字，不重复且不以零开头。模拟测试验证了八台设备注册和三路独立通话。不支持排队。
 - 在同一活动 IPv4 网络上最多注册五条 SIP 线路。可分别指定来电目标和访客外呼权限。在主机拨号盘选择线路，或在国内号码前加上 91 至 95 的线路前缀。外呼可能产生运营商费用。
 - 消息仅保留到本次会话结束。双人视频优先尝试 WebRTC，必要时可通过主机以较低分辨率转发。视频通话时请保持应用在前台。可选用 Android Keystore 加密保存设置。
 
@@ -32,21 +32,21 @@
 
 ## 两部手机完成首次通话
 
-1. 将两部手机连到允许设备互访的私人 Wi-Fi。在第一部手机上打开 Box 设置，启用 Wi-Fi 分机，保持运营商外线关闭，启动交换机。
-2. 在第二部手机的 Plus 中使用独立测试账户。仅为本次私网测试在安全设置中允许传统 UDP。输入 Box 显示的主机 IPv4 地址、UDP 端口 5098、分机号 201 及其专用 SIP 密码。阅读未加密连接警告。拨打 200，然后从主机回拨 201。
-3. 使用聊天和视频时，在第二部手机打开 Box，无需再次启动交换机。粘贴主机聊天页为 201 提供的专属连接码。请对连接码保密。加入聊天和注册 SIP 是两个独立步骤。
+1. 将手机连接到同一可信私人 Wi-Fi。在 Box 设置中打开“管理分机”，星号标记主机。添加访客后选择“仅限内线，无需运营商”。
+2. 在主机首页点击访客旁的 QR。在 Plus 的空白 SIP 账户中扫描 SIP 码。核对本地地址、UDP 端口 5098 和分机号。阅读语音未加密警告后连接并拨打主机号码。
+3. 聊天和视频请在访客 Box 聊天页扫描单独的 Box 码，无需启动第二台交换机。两个码均包含可重复使用的凭据。请妥善保密，更换密码可撤销访问权限。
 
-![Qsip Box · 两部手机完成首次通话](docs/preview.png)
+![Qsip Box · 两部手机完成首次通话](docs/directory.png)
 
 ## 能接入 NGN 线路吗？
 
-运营商必须允许在当前连接上直接注册 SIP。使用 FD 或 TD 路由器时请选择 Wi-Fi。直接使用手机数据时仅支持分机 200。Box 不能合并不同运营商的独立网络。请与运营商共同测试线路。
+运营商必须允许在当前连接上直接注册 SIP。使用 FD 或 TD 路由器时请选择 Wi-Fi。直接使用手机数据时仅支持主机分机。Box 不能合并不同运营商的独立网络。请与运营商共同测试线路。
 
 ## 隐私与当前限制
 
 **Box 的 UDP SIP 信令和 RTP 语音均未加密。仅限可信局域网使用，切勿将端口暴露到互联网。** 聊天通过可信主机使用 TLS 转发，不保证端到端加密。Plus 在兼容服务器上默认使用 TLS 和 SRTP，支持管理员签发的设备证书配置。本地通话记录和录音没有单独加密。
 
-本版不支持跨网络漫游、安全扫码注册、交互式语音菜单、呼叫排队、离线消息投递、紧急呼叫或运营商视频。测试使用模拟流量，尚未验证真实手机、运营商线路和 WebRTC 直连。
+本版不支持跨网络漫游、交互式语音菜单、呼叫排队、离线消息投递、紧急呼叫或运营商视频。测试使用模拟流量，尚未验证真实手机、运营商线路和 WebRTC 直连。
 
 ## 通知和更新
 
@@ -58,6 +58,6 @@
 
 两款应用均使用 PJSIP。Box 可使用 G.711 A-law 和 μ-law、G.722 以及 Opus。Plus 还提供 iLBC、GSM 和 Speex 配置。实际编解码器取决于构建版本和对端支持。反馈问题时请提供机型、Android 版本、网络类型和复现步骤，删除密码、连接码和个人信息。
 
-[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results.txt) · [Security](SECURITY.md) · [QR](examples/pairing_demo.py)
+[GitHub Issues](https://github.com/trade110/QsipBox/issues) · [Qsip Box](pbx.c) · [Qsip Plus](mobile/) · [Android](BUILD.md) · [SIP](tests/interop-results.txt) · [Tests](tests/results-directory.txt) · [Security](SECURITY.md) · [QR](DIRECTORY.md)
 
 GPL v2 [COPYING](COPYING) · Vazirmatn [OFL](assets/OFL.txt) · [PJPROJECT 2.17, OpenSSL 3.5.5, Opus 1.5.2](vendor-src/SHA256SUMS)

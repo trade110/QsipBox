@@ -8,6 +8,7 @@ import java.net.*;
 import org.json.*;
 public class Router extends Service{
  static {System.loadLibrary("box");}
+ native int plan(String[] entries);
  native int boot(String[] args,int prefix,int port,int dst,boolean out);
  native int addLine(int i,String[] fields,int port,int dst,boolean out);
  volatile Room room;
@@ -43,7 +44,7 @@ public class Router extends Service{
  Notification notice(boolean call){
   PendingIntent pi=PendingIntent.getActivity(this,9,new Intent(this,Home.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_IMMUTABLE);
   PendingIntent end=PendingIntent.getService(this,5,new Intent(this,Router.class).setAction("stop"),PendingIntent.FLAG_IMMUTABLE);
-  Notification.Builder b=new Notification.Builder(this,call?"ring":"box").setContentTitle(call?Lang.t("تماس ورودی"):"Qsip Box").setContentText(call?Lang.t("برای پاسخ به داخلی ۲۰۰ بزنید"):Lang.t("مرکز تلفن روشن است")).setSmallIcon(android.R.drawable.sym_call_incoming).setContentIntent(pi).setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE);
+  Notification.Builder b=new Notification.Builder(this,call?"ring":"box").setContentTitle(call?Lang.t("تماس ورودی"):"Qsip Box").setContentText(call?Lang.t("تماس ورودی"):Lang.t("مرکز تلفن روشن است")).setSmallIcon(android.R.drawable.sym_call_incoming).setContentIntent(pi).setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE);
   if(call)b.setCategory(Notification.CATEGORY_CALL);
   else b.addAction(new Notification.Action.Builder(android.R.drawable.ic_delete,Lang.t("خاموش"),end).build());
   return b.build();
@@ -72,10 +73,24 @@ public class Router extends Service{
    if(lan&&(!wifi||!privateIP(addr.getAddress().getAddress())||addr.getPrefixLength()<16)){fail(Lang.t("داخلی‌های محلی به وای‌فای خصوصی با محدوده مناسب نیاز دارند"));return;}
    if(!cm.bindProcessToNetwork(net)){fail(Lang.t("اتصال به شبکه انتخابی ممکن نشد"));return;}
    if(ending)return;
+   JSONArray directory=o.getJSONArray("directory");
+   if(directory.length()<1||directory.length()>9)throw new IllegalArgumentException();
+   String[] fields=new String[directory.length()*2],chatKeys=new String[directory.length()-1];
+   StringBuilder numbers=new StringBuilder();
+   for(int i=0;i<directory.length();i++){
+    JSONObject entry=directory.getJSONObject(i);
+    fields[2*i]=entry.getString("number");fields[2*i+1]=entry.optString("sip","");
+    if(i>0){
+     numbers.append(",");chatKeys[i-1]=entry.getString("chat");
+     if(!chatKeys[i-1].matches("[A-Z2-9]{18}"))throw new IllegalArgumentException();
+    }
+    numbers.append(fields[2*i]);
+   }
+   if(plan(fields)!=0)throw new IllegalArgumentException();
    int r=boot(new String[]{ip,o.getString("a"),o.getString("b"),"","","","",""},lan?addr.getPrefixLength():0,5060,200,false);
    if(r!=0){fail(Lang.t("خطای شروع مرکز تلفن • ")+r);return;}
    if(lan){
-    Room hub=new Room("200");room=hub;ChatAlert.watch(this,hub);
+    Room hub=new Room("200");hub.configure(numbers.toString(),chatKeys);room=hub;ChatAlert.watch(this,hub);
     Room.run(()->LocalRoom.host(hub,ip,o.optString("videoA"),o.optString("videoB")));
    }
    JSONArray lines=o.getJSONArray("lines");

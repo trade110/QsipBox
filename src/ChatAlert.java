@@ -11,7 +11,7 @@ final class ChatAlert {
   r.arrival=packet->{
    try{
     String from=packet.substring(0,3);
-    if(!from.matches("20[012]")||from.equals(reading)||!packet.startsWith("{",3))return;
+    if(!from.matches("20[0-8]")||from.equals(reading)||!packet.startsWith("{",3))return;
     if(packet.startsWith("{\"type\":\"frame\"",3)||packet.startsWith("{\"type\":\"sound\"",3))return;
     JSONObject m=new JSONObject(packet.substring(3));
     if(!"msg".equals(m.optString("type"))||!(m.opt("body") instanceof String)||m.optString("body").trim().isEmpty())return;
@@ -29,7 +29,7 @@ final class ChatAlert {
   };
  }
  static void read(Context c,String id){
-  reading=id.matches("20[012]")?id:"";
+  reading=id.matches("20[0-8]")?id:"";
   if(!reading.isEmpty())c.getSystemService(NotificationManager.class).cancel(ID+Integer.parseInt(id));
  }
 }

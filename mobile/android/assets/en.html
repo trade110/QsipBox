@@ -108,7 +108,23 @@ nav button{font-size:11px;padding:2px}nav span{padding:4px 13px}
 .hash{font:13px monospace;overflow-wrap:anywhere;padding:12px;color:#304871;user-select:text}
 header{gap:5px}#language{font:600 13px system-ui;direction:ltr;min-height:38px;height:38px;flex:0 0 83px;width:83px;padding:0 3px;color:#164565;border:1px solid #b5ccda;background:white;border-radius:12px;margin:0}#badge{min-width:0;max-width:40%;white-space:normal;line-height:1.3;padding:5px 6px;font-size:12px}nav button{min-width:0;line-height:1.3;overflow-wrap:anywhere}nav span{padding-inline:4px}button,.row>*{overflow-wrap:anywhere;min-width:0}select{max-width:100%}header .flex{gap:4px}header b{white-space:nowrap}
  @media(max-width:355px){#brand{font-size:21px;gap:4px}header{padding-inline:5px}header svg{max-width:21px}#language{flex-basis:76px;font-size:12px}nav button{font-size:10px}}
- .locale{display:grid;place-items:center;position:relative;color:#164565;background:white;border:1px solid #b5ccda;border-radius:12px;font:600 13px/1.4 v,Arial,sans-serif;flex:0 0 84px;height:40px;margin:0;padding:0;white-space:nowrap}.locale #language{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.locale:focus-within{outline:2px solid #1164e9}@media(max-width:355px){.locale{font-size:12px;flex-basis:74px}} </style>
+ .locale{display:grid;place-items:center;position:relative;color:#164565;background:white;border:1px solid #b5ccda;border-radius:12px;font:600 13px/1.4 v,Arial,sans-serif;flex:0 0 84px;height:40px;margin:0;padding:0;white-space:nowrap}.locale #language{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.locale:focus-within{outline:2px solid #1164e9}@media(max-width:355px){.locale{font-size:12px;flex-basis:74px}} #pairLayer{position:fixed;inset:0;z-index:9999;background:#102f42bd;display:grid;place-items:center;padding:14px;overflow:auto}
+#pairLayer .pairPanel{margin:auto;width:min(100%,380px);background:#fff;border-radius:22px;padding:16px;color:#153447;font:15px/1.6 v,sans-serif;box-sizing:border-box;min-width:0}
+.pairTop,.pairTabs,.deskInfo{display:flex;align-items:center;gap:9px;justify-content:space-between}
+#pairLayer button,.deskInfo button,#scanQR{background:#e3f4f3;color:#076253;font-size:14px;border-radius:12px;padding:8px;min-height:42px}
+.pairTop button{width:42px;font-size:22px!important}
+.pairTabs{margin:14px 0}.pairTabs button{flex:1}.pairTabs .picked{color:white!important;background:#086658!important}
+#pairBody{text-align:center;overflow-wrap:anywhere}#pairBody video{width:100%;max-height:50vh;border-radius:14px;background:#103437}
+#pairCode svg{display:block;width:min(100%,310px);height:auto;margin:auto}
+#pairBody code{white-space:pre-wrap;user-select:all}
+#scanQR{width:100%;margin:8px 0;font-weight:bold}
+.deskRow{display:grid;grid-template-columns:18px 1fr 1.15fr 35px 35px;align-items:center;gap:5px;padding:7px 0;border-bottom:1px solid #e5eeee}
+.deskRow:first-child{grid-template-columns:18px 1fr 1.8fr}
+.deskRow input,.deskRow button{width:100%;padding:4px;min-width:0;font-size:14px;margin:0;min-height:42px;border-radius:10px}
+.deskRow button{background:#e2f5ef;color:#056855;font-size:20px}.deskRow .drop{background:#fff0ec;color:#b12e26}
+.deskInfo{padding:10px 0;border-bottom:1px solid #edf1ef}.deskInfo div{flex:1;overflow-wrap:anywhere}.deskInfo small{display:block}.deskInfo button{width:56px}
+#quick{margin-top:10px}#newDesk{margin-top:14px}#deskPanel{padding:12px}
+</style>
 <body><div id="app">
 <header><div id="brand"><i data-ico="phone"></i>Qsip</div><label class="locale" dir="ltr"><span>English ▾</span><select id="language" aria-label="Language" onchange="switchLocale(this)"><option value="en" selected>English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh">简体中文</option><option value="ru">Русский</option><option value="fa">فارسی</option></select></label><button id="badge" onclick="show('settings')">Add account</button></header>
 <main>
@@ -173,14 +189,14 @@ header{gap:5px}#language{font:600 13px system-ui;direction:ltr;min-height:38px;h
 <button class="soft" onclick="show('clips')">View and save files</button>
 </section>
 <section id="about" hidden><h1>About Qsip</h1>
-<div class="panel">Qsip 0.7.0 • PJSIP 2.17 • ARM64</div>
+<div class="panel">Qsip 0.8.0 • PJSIP 2.17 • ARM64</div>
 <p dir="ltr" style="text-align:center;font-weight:700;line-height:1.9">Built to break monopolies worldwide</p>
 <button type="button" id="aboutContact" class="soft" onclick="SIP.device('contactNumber')">Contact number <bdi dir="ltr" style="display:inline-block;margin-inline:6px;white-space:nowrap">+989122272694</bdi></button>
 <p>Voice beta for four SIP accounts. Saved credentials and certificate key encrypted at rest with Android Keystore. Local logs and audio are app-private without separate encryption.</p></section>
 <section id="settings" hidden>
 <h1>SIP accounts</h1><div class="linebar" id="slots"></div><p id="target"></p>
 <div id="diagnostic" class="panel">Enter Issabel extension details.</div>
-<form id="account" autocomplete="off">
+<button type=button id=scanQR onclick="scanPair()">Scan QR</button><form id="account" autocomplete="off">
 <button class="soft" type="button" onclick="setUDP()">PortSIP preset • UDP</button>
 <label>SIP server or address<input id="host" placeholder="201@pbx.example.com" onchange="parseAddress(false)"  autocapitalize="none" spellcheck="false" required></label>
 <div class="row"><label>Transport<select id="mode" onchange="protocol()"><option>TLS + SRTP</option><option>UDP</option><option>TCP</option></select></label>
@@ -189,7 +205,7 @@ header{gap:5px}#language{font:600 13px system-ui;direction:ltr;min-height:38px;h
 <label>Extension number<input id="ext" inputmode="numeric" placeholder="201"></label>
 <label>Extension password<input type="password" id="pass" required autocomplete="off"></label>
 <label><input type="checkbox" id="save"> Save securely and auto-connect on TLS</label>
-<button id="join" class="primary">Connect to Issabel</button>
+<button id="join" class="primary">Connect</button>
 <h2>More options</h2>
 <div class="row"><label>First RTP port<input inputmode="numeric" id="rtp" value="10000"></label><label>Registration (seconds)<input inputmode="numeric" id="expires" value="300"></label></div>
 <label>Auth username<input id="auth" placeholder="Defaults to extension" autocapitalize="none"></label>
@@ -213,7 +229,66 @@ header{gap:5px}#language{font:600 13px system-ui;direction:ltr;min-height:38px;h
 </main>
 <nav><button data-tab="dial"><span data-ico="dial"></span>Keypad</button><button data-tab="recent"><span data-ico="clock"></span>Calls</button><button data-tab="people"><span data-ico="user"></span>Contacts</button><button data-tab="clips"><span data-ico="wave"></span>Recordings</button><button data-tab="hub"><span data-ico="settings"></span>Settings</button></nav></div>
 <div id="feedback" role="status" hidden></div>
+<script>/*PAIR_LIB*/</script>
 <script>
+const dict=["Manage extensions", "Host", "Name", "Number", "Use unique 1–8 digit numbers without a leading zero.", "Replace both passwords", "Delete extension", "Scan QR", "Contains credentials. Show only to its owner. Valid until you rotate passwords.", "Manual details", "Close", "Wrong app or invalid code.", "Check camera access.", "Choose an empty slot without a locked profile.", "Set up unencrypted local SIP? Private Wi-Fi only", "Scan the code on the host", "Connected", "Waiting", "Add extension", "Wi-Fi extensions", "Allow guest outbound calls", "Call", "Internal only · No carrier", "Tap QR beside a guest on Home.", "Enter a valid extension or phone number.", "1–8 digits • ↻ reset keys • × delete"]
+let cameraFeed=null,scanGeneration=0
+function closePair(){
+ ++scanGeneration
+ if(cameraFeed)cameraFeed.getTracks().forEach(t=>t.stop())
+ cameraFeed=null
+ document.getElementById('pairLayer')?.remove()
+}
+function pairLayer(title){
+ closePair()
+ const layer=document.createElement('div')
+ layer.id='pairLayer'
+ layer.innerHTML='<article class="pairPanel"><div class="pairTop"><b></b><button type="button" onclick="closePair()">×</button></div><div id="pairBody"></div></article>'
+ layer.querySelector('b').textContent=title
+ layer.querySelector('button').setAttribute('aria-label',dict[10])
+ document.body.append(layer)
+ return layer.querySelector('#pairBody')
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)closePair()})
+function privateHost(host){
+ if(!/^(?:0|[1-9]\d{0,2})(?:\.(?:0|[1-9]\d{0,2})){3}$/.test(host))return false
+ const [a,b,c,d]=host.split('.').map(Number)
+ return Math.max(a,b,c,d)<256&&(a===10||a===192&&b===168||a===172&&b>=16&&b<=31)
+}
+async function scanPair(){
+ const wrap=pairLayer(dict[7]),token=scanGeneration
+ let video=document.createElement('video')
+ video.muted=true;video.autoplay=true;video.playsInline=true;wrap.append(video)
+ let msg=document.createElement('p');msg.textContent=dict[15];wrap.append(msg)
+ try{
+  let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:720}},audio:false})
+  if(token!==scanGeneration){stream.getTracks().forEach(t=>t.stop());return}
+  cameraFeed=stream;video.srcObject=stream;await video.play()
+  const cv=document.createElement('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true})
+  function frame(){
+   if(token!==scanGeneration)return
+   if(video.videoWidth){
+    cv.width=Math.min(800,video.videoWidth);cv.height=Math.round(cv.width*video.videoHeight/video.videoWidth)
+    ctx.drawImage(video,0,0,cv.width,cv.height)
+    const result=jsQR(ctx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,{inversionAttempts:'dontInvert'})
+    if(result){closePair();importPair(result.data);return}
+   }
+   setTimeout(frame,220)
+  }
+  frame()
+ }catch(e){if(token===scanGeneration){closePair();alert(dict[12])}}
+}
+function importPair(data){
+ const parts=data.split('/'),[format,ip,n,secret]=parts
+ if(format!=='QSIP1'||parts.length!==4||!privateHost(ip)||!(/^[1-9]\d{0,7}$/).test(n)||!/^[A-Z2-9]{18}$/.test(secret))return alert(dict[11])
+ if(deviceProfile.host||configs[editing]||attempt)return alert(dict[13])
+ if(!confirm(dict[14]+'\n'+n+' @ '+ip+':5098 · UDP'))return
+ $('legacy').checked=true;enforce();setUDP()
+ $('host').value=ip;$('port').value='5098';$('ext').value=n;$('auth').value=n;$('pass').value=secret
+ $('save').checked=false;$('privateNet').checked=false;$('risk').scrollIntoView({block:'center'})
+}
+
+
 function switchLocale(el){
  let code=el.value;el.value=document.documentElement.lang.split('-')[0]
  if(code===el.value||!confirm('Reload in this language? Unsaved changes will be lost.'))return
@@ -240,7 +315,7 @@ function show(p){
  else if(playing){SIP.recordings('stop',playing);playing=''}
  if(p==='people'||p==='recent')list(p==='people');
 }
-function back(){if(page==='live')return true;if(page==='dial')return false;if(pages[page]){show('hub');return true}show('dial');return true}
+function back(){if($('pairLayer')){closePair();return true}if(page==='live')return true;if(page==='dial')return false;if(pages[page]){show('hub');return true}show('dial');return true}
 document.querySelectorAll('[data-tab]').forEach(e=>e.onclick=()=>show(e.dataset.tab));
 function addPerson(){$('person').value='';$('personNum').value=number;show('edit')}
 function savePerson(){let n=norm($('personNum').value),s=$('person').value.trim();if(!s||!/^\+?\d{1,32}$/.test(n))return note('Enter valid name and number');book[n]=s;localStorage.book=JSON.stringify(book);show('people')}

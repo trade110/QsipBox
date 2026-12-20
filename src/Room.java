@@ -12,6 +12,12 @@ import java.nio.charset.StandardCharsets;
 final class Room {
  static final int PORT=5100;
  final String me;
+ volatile String numbers="";
+ String[] access;
+ void configure(String numbers,String[] keys){
+  this.numbers=numbers;
+  this.access=keys.clone();
+ }
  volatile String online="",issue="",pin="";
  volatile boolean stopped;
  volatile ServerSocket listener;
@@ -22,7 +28,7 @@ final class Room {
  void deliver(String msg){
   if(!stopped&&inbox.offer(msg)&&arrival!=null)arrival.accept(msg);
  }
- final Semaphore cap=new Semaphore(6);
+ final Semaphore cap=new Semaphore(12);
  Room(String id){me=id;}
  static String fingerprint(X509Certificate cert)throws GeneralSecurityException{
   byte[] sum=MessageDigest.getInstance("SHA-256").digest(cert.getEncoded());
@@ -56,7 +62,11 @@ final class Room {
     String msg=in.readUTF();if(msg.isEmpty())continue;
     if(msg.length()>19000||msg.length()<4)break;
     if(me.equals("200"))forward(id,msg.substring(0,3),msg.substring(3));
-    else if(msg.startsWith("000"))online=msg.substring(3);
+    else if(msg.startsWith("000")){
+     String[] list=msg.substring(3).split(";",2);
+     if(list.length==2&&list[1].matches("[1-9][0-9]{0,7}(,[1-9][0-9]{0,7}){1,8}"))numbers=list[1];
+     online=list[0];
+    }
     else deliver(msg);
    }
   }
@@ -67,21 +77,27 @@ final class Room {
   else{Link l=links.get("200");if(l!=null)l.send(to+body);}
  }
  void forward(String from,String to,String data){
-  if(from.equals(to)||!to.matches("20[012]"))return;
+  if(from.equals(to)||!to.matches("20[0-8]"))return;
   if(to.equals(me)){deliver(from+data);return;}
   Link l=links.get(to);if(l!=null)l.send(from+data);
  }
  synchronized void presence(){
-  online=stopped?"":"200"+(links.containsKey("201")?",201":"")+(links.containsKey("202")?",202":"");
-  for(Link other:links.values())other.send("000"+online);
+  StringBuilder ids=new StringBuilder("200");
+  for(int i=201;i<=208;i++)if(links.containsKey(""+i))ids.append(",").append(i);
+  online=stopped?"":ids.toString();
+  for(Link other:links.values())other.send("000"+online+(numbers.isEmpty()?"":";"+numbers));
  }
  void accept(SSLSocket s,String a,String b){
   Link l=null;String id="";
   try{
    l=new Link(s);String value=l.in.readUTF();if(value.length()<15)return;
    id=value.substring(0,3);
-   if(!id.equals("201")&&!id.equals("202"))return;
-   String expect=id.equals("201")?a:b;
+   if(!id.matches("20[1-8]"))return;
+   int index=Integer.parseInt(id)-201;
+   String[] credentials=access==null?new String[]{a,b}:access;
+   if(index>=credentials.length)return;
+   String expect=credentials[index];
+   if(expect==null||expect.length()<12)return;
    if(!MessageDigest.isEqual(expect.getBytes(StandardCharsets.UTF_8),value.substring(3).getBytes(StandardCharsets.UTF_8)))return;
    if(stopped||links.putIfAbsent(id,l)!=null)return;
    l.start();presence();l.read(id);
@@ -92,7 +108,7 @@ final class Room {
  }
  void serve(SSLContext ctx,String ip,String a,String b){
   try{
-   listener=ctx.getServerSocketFactory().createServerSocket(PORT,5,InetAddress.getByName(ip));
+   listener=ctx.getServerSocketFactory().createServerSocket(PORT,12,InetAddress.getByName(ip));
    presence();
    while(!stopped){
     SSLSocket s=(SSLSocket)listener.accept();

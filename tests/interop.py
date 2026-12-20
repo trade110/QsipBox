@@ -26,20 +26,21 @@ try:
     box=start('box')
     phone=start('qsip-client')
     wait(phone,lambda v:v[0]==200)
-    wait(box,lambda v:v[3]==1)
-    print('Qsip 0.5.0 registered as 201 using UDP Digest')
+    plan='PLAN' in os.environ
+    wait(box,lambda v:v[13]&4 if plan else v[3]==1)
+    print('Qsip registered using UDP Digest')
     for outgoing in (True,False):
         if outgoing:
             ask(phone,'call')
             wait(box,lambda v:v[5]==1)
             ask(box,'answer')
         else:
-            ask(box,'201')
+            ask(box,'12345678' if plan else '201')
             wait(phone,lambda v:v[3]==1)
             ask(phone,'answer')
         codec=wait(phone,lambda v:v[4] and v[10])[10]
         wait(box,lambda v:v[5]==3)
-        print('201 -> 200' if outgoing else '200 -> 201',codec,'confirmed')
+        print('phone -> box' if outgoing else 'box -> phone',codec,'confirmed')
         ask(phone if outgoing else box,'end')
         wait(box,lambda v:v[5]==0)
         wait(phone,lambda v:v[2]==0)

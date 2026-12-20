@@ -9,11 +9,13 @@
 #include "pbx.h"
 
 typedef struct {
- char name[4],secret[65],ip[48],nonce[33],challengeIP[48],scope[40];
+ char name[9],secret[65],ip[48],nonce[33],challengeIP[48],scope[40];
  int port,challengePort,seq;
  long until,deadline;
 } Extension;
-static Extension users[2];
+static Extension users[8];
+static int countGuests=2,configured;
+static char handset[9]="200";
 static char local[48];
 static int active,prefix,localAcc,transport,defaultLine,last;
 typedef struct {char ip[48],number[40];int port,acc,route,out;} Line;
@@ -44,8 +46,27 @@ static pjsip_module registrar;
 static long now(void){struct timespec ts;clock_gettime(CLOCK_MONOTONIC,&ts);return ts.tv_sec;}
 static pj_str_t S(const char *s){return pj_str((char*)s);}
 static int valid(const char *n){return n[0]&&strlen(n)<=32&&strspn(n,"0123456789")==strlen(n);}
+// Slots are stable routing IDs. Public numbers may be one to eight digits.
+int pb_plan(int count,const char **fields){
+ if(active||count<1||count>9)return -1;
+ for(int i=0;i<count;i++){
+  const char *n=fields[i*2],*secret=fields[i*2+1];
+  if(!valid(n)||strlen(n)>8||*n=='0'||(i&&(strlen(secret)<12||strlen(secret)>64)))return -1;
+  for(int j=0;j<i;j++)if(!strcmp(fields[j*2],n)||(j&&!strcmp(fields[j*2+1],secret)))return -1;
+ }
+ memset(users,0,sizeof users);countGuests=count-1;strcpy(handset,fields[0]);
+ for(int i=0;i<countGuests;i++){
+  strcpy(users[i].name,fields[2*i+2]);strcpy(users[i].secret,fields[2*i+3]);
+ }
+ configured=1;return 0;
+}
+static int slotOf(const char *n){
+ if(!strcmp(n,handset))return 200;
+ for(int i=0;i<countGuests;i++)if(!strcmp(n,users[i].name))return 201+i;
+ return 0;
+}
 static Extension *find(pj_str_t n){
- for(int i=0;i<2;i++)if(!pj_strcmp2(&n,users[i].name))return &users[i];
+ for(int i=0;i<countGuests;i++)if(!pj_strcmp2(&n,users[i].name))return &users[i];
  return NULL;
 }
 static int localPeer(const char *ip){
@@ -135,10 +156,8 @@ static pj_bool_t guard(pjsip_rx_data *r){
  return PJ_TRUE;
 }
 static int routeFor(const char *n,int external,int slot){
- if(!strcmp(n,"200"))return 200;
- if(!strcmp(n,"201")||!strcmp(n,"202")){
-  int idx=n[2]-'1';return users[idx].until>now()?idx+201:0;
- }
+ int dest=slotOf(n);
+ if(dest)return dest==200||users[dest-201].until>now()?dest:0;
  if(external&&valid(n)&&strlen(n)>=7&&n[0]=='0'&&n[1]!='0'&&strlen(n)<=11&&slot>=0&&lines[slot].acc>=0){
    pjsua_acc_info a;if(!pjsua_acc_get_info(lines[slot].acc,&a)&&a.status==200&&a.expires>0)return 1;
  }
@@ -148,7 +167,7 @@ static int dial(const char *n,int dst,int *id,int slot){
  char buf[384];int acct=localAcc;
  if(dst==1){
   acct=lines[slot].acc;snprintf(buf,sizeof buf,"sip:%s@%s:%d;transport=udp",n,lines[slot].ip,lines[slot].port);
- }else if(dst==201||dst==202){
+ }else if(dst>=201&&dst<=200+countGuests){
   Extension *u=&users[dst-201];snprintf(buf,sizeof buf,"sip:%s@%s:%d",u->name,u->ip,u->port);
  }else return -1;
  pjsua_call_setting c;pjsua_call_setting_default(&c);c.vid_cnt=0;c.txt_cnt=0;c.aud_cnt=1;
@@ -175,12 +194,12 @@ static void incoming(pjsua_acc_id acc,int id,pjsip_rx_data *r){
    int count=0;
    for(int i=0;i<5;i++)if(source(&lines[i],r)&&(!strcmp(targetNumber,lines[i].number)||!strcmp(targetNumber,"s"))){slot=i;count++;}
    if(count!=1){pjsua_call_answer(id,404,NULL,NULL);return;}
-   snprintf(targetNumber,sizeof targetNumber,"%d",lines[slot].route);
+   int route=lines[slot].route;strcpy(targetNumber,route==200?handset:users[route-201].name);
  }else if(!strcmp(targetNumber,caller)){pjsua_call_answer(id,486,NULL,NULL);return;}
- else if(strlen(targetNumber)>3)slot=choose(targetNumber);
+ else if(!slotOf(targetNumber)&&strlen(targetNumber)>3)slot=choose(targetNumber);
  int dst=routeFor(targetNumber,!trunk&&slot>=0&&lines[slot].out,slot);
  if(!dst){pjsua_call_answer(id,480,NULL,NULL);return;}
- int mask=(trunk?0:1<<(caller[2]-'0'))|(dst==1?0:1<<(dst-200));
+ int mask=(trunk?0:1<<(slotOf(caller)-200))|(dst==1?0:1<<(dst-200));
  Call *q=available(mask,slot);
  if(!q){pjsua_call_answer(id,486,NULL,NULL);return;}
  q->slot=slot;q->mask=mask;strcpy(q->caller,caller);strcpy(q->targetNumber,targetNumber);
@@ -248,7 +267,7 @@ int pb_action(const char *n){
    q->ringing=0;return pjsua_call_answer(q->first,200,NULL,NULL);
  }
  if(!valid(n))return -3;
- char tmp[40];strcpy(tmp,n);int slot=strlen(n)>3?choose(tmp):-1;n=tmp;
+ char tmp[40];strcpy(tmp,n);int slot=!slotOf(n)&&strlen(n)>3?choose(tmp):-1;n=tmp;
  int dest=routeFor(n,1,slot);if(!dest||dest==200)return -4;
  q=available(1|(dest==1?0:1<<(dest-200)),slot);if(!q)return -5;
  q->mask=1|(dest==1?0:1<<(dest-200));q->slot=slot;
@@ -264,6 +283,9 @@ const char *pb_info(void){
  for(Call *item=calls;item<calls+3;item++)if(item->first>=0&&item->slot>=0)busy[item->slot]=1;
  int code=stat[0],err=0;
  snprintf(json,sizeof json,"[%d,%d,%d,%d,%d,%d,%d,\"%s\",%ld,%d,%d,[%d,%d,%d,%d,%d],[%d,%d,%d,%d,%d]]",active,code,err,(int)(users[0].until>now()),(int)(users[1].until>now()),q->first<0?0:q->ringing?1:q->bridged?3:2,last,q->caller,q->bridged?now()-q->begin:0,q->handset,q->slot,stat[0],stat[1],stat[2],stat[3],stat[4],busy[0],busy[1],busy[2],busy[3],busy[4]);
+ int online=0;
+ for(int i=0;i<countGuests;i++)if(users[i].until>now())online|=1<<i;
+ size_t at=strlen(json)-1;snprintf(json+at,sizeof json-at,",%d]",online);
  return json;
 }
 void pb_stop(void){
@@ -277,13 +299,15 @@ void pb_stop(void){
 int pb_start(const char *ip,int bits,const char *k1,const char *k2,const char *host,const char *addr,int port,const char *number,const char *authname,const char *pass,int inbound,int outgoing){
  struct in_addr tmp;
  if(active||inet_pton(AF_INET,ip,&tmp)!=1||bits>32||bits<0||strlen(k1)>64||strlen(k2)>64||
-   (bits&&(strlen(k1)<12||strlen(k2)<12||!strcmp(k1,k2)))||inbound<200||inbound>202)return -1;
+   (bits&&(strlen(k1)<12||strlen(k2)<12||!strcmp(k1,k2)))||inbound<200||inbound>200+countGuests)return -1;
  if(*host&&(strlen(host)>180||strspn(host,"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-")!=strlen(host)||inet_pton(AF_INET,addr,&tmp)!=1||!valid(number)||port<1||port>65535||!pass[0]||!authname[0]))return -2;
  strcpy(local,ip);prefix=bits;localAcc=-1;defaultLine=0;
  for(int i=0;i<5;i++)lines[i].acc=-1;
  for(int i=0;i<3;i++)reset(calls+i);
+ if(!configured){countGuests=2;strcpy(handset,"200");
  memset(users,0,sizeof users);strcpy(users[0].name,"201");strcpy(users[1].name,"202");
- strcpy(users[0].secret,k1);strcpy(users[1].secret,k2);
+ strcpy(users[0].secret,k1);strcpy(users[1].secret,k2);}
+ configured=0;
  int rc=pjsua_create();if(rc)return rc;active=1;
  pjsua_config cfg;pjsua_config_default(&cfg);cfg.thread_cnt=0;cfg.max_calls=8;
  cfg.cb.on_incoming_call=incoming;cfg.cb.on_call_state=state;
@@ -306,7 +330,7 @@ int pb_start(const char *ip,int bits,const char *k1,const char *k2,const char *h
  }
  pjsua_acc_config a;pjsua_acc_config_default(&a);
  char idbuf[320];
- snprintf(idbuf,sizeof idbuf,"sip:200@%s",ip);
+ snprintf(idbuf,sizeof idbuf,"sip:%s@%s",handset,ip);
  a.id=S(idbuf);a.transport_id=transport;a.rtp_cfg.port=24000;a.rtp_cfg.port_range=500;a.rtp_cfg.randomize_port=1;a.rtp_cfg.bound_addr=S(ip);
  a.allow_contact_rewrite=0;
  OK(pjsua_acc_add(&a,PJ_TRUE,&localAcc));
@@ -315,7 +339,7 @@ int pb_start(const char *ip,int bits,const char *k1,const char *k2,const char *h
 }
 int pb_line(int slot,const char *host,const char *addr,int port,const char *number,const char *authname,const char *pass,int inbound,int outgoing){
  struct in_addr tmp;
- if(!active||slot<0||slot>4||lines[slot].acc>=0||inbound<200||inbound>202||!*host||strlen(host)>180||strspn(host,"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-")!=strlen(host)||inet_pton(AF_INET,addr,&tmp)!=1||!valid(number)||port<1||port>65535||!pass[0]||!authname[0])return -2;
+ if(!active||slot<0||slot>4||lines[slot].acc>=0||inbound<200||inbound>200+countGuests||!*host||strlen(host)>180||strspn(host,"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-")!=strlen(host)||inet_pton(AF_INET,addr,&tmp)!=1||!valid(number)||port<1||port>65535||!pass[0]||!authname[0])return -2;
  for(int j=0;j<5;j++)if(lines[j].acc>=0&&lines[j].port==port&&!strcmp(lines[j].ip,addr)&&!strcmp(lines[j].number,number))return -6;
  Line *l=&lines[slot];l->route=inbound;l->out=outgoing;strcpy(l->ip,addr);strcpy(l->number,number);l->port=port;
  pjsua_acc_config a;pjsua_acc_config_default(&a);

@@ -32,3 +32,10 @@ JNIEXPORT jint JNICALL F(plan)(JNIEnv*e,jobject self,jobjectArray args){
  while(i>0){i--;(*e)->ReleaseStringUTFChars(e,v[i],a[i]);}
  return rc;
 }
+JNIEXPORT jint JNICALL F(codecs)(JNIEnv*e,jobject self,jstring order){
+ const char *value=(*e)->GetStringUTFChars(e,order,NULL);
+ if(!value)return -1;
+ int result=pb_codecs(value);
+ (*e)->ReleaseStringUTFChars(e,order,value);
+ return result;
+}

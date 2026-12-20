@@ -23,7 +23,7 @@ with sync_playwright() as p:
   a.goto('https://box.invalid/')
   return a
  x,y=new('200'),new('201')
- x.click('#nsetup');x.check('#isp')
+ x.click('#nsetup');x.click('#menu4');x.check('#isp')
  for i in range(5):
   if i:x.click('#add')
   k=str(i or '')
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     createOffer(){return {type:'offer',sdp:'a=candidate:test'}}
     setLocalDescription(d){this.localDescription=d}
   }; true""")
- x.click('#video');until(lambda:y.is_visible('#accept'));y.click('#accept')
+ x.evaluate("cfg.imageFormat='WebP'");y.evaluate("cfg.imageFormat='WebP'");x.click('#video');until(lambda:y.is_visible('#accept'));y.click('#accept')
  until(lambda:y.evaluate("!!session?.pc?.localDescription"))
  for a in (x,y):a.evaluate("window.tracks=session.stream.getTracks();session.pc.oniceconnectionstatechange()")
  mode='Simulated ICE'
@@ -83,7 +83,7 @@ with sync_playwright() as p:
  assert all(a.evaluate("!session && tracks.every(t=>t.readyState==='ended')") for a in (x,y))
  assert not errors,errors
  print(mode,'Persian chat, consent, two-way video + audio, mute and camera release OK')
- x.click('.soundBtn');until(lambda:y.is_visible('#accept'));y.click('#accept')
+ x.evaluate("cfg.pcm='16'");y.evaluate("cfg.pcm='16'");x.click('.soundBtn');until(lambda:y.is_visible('#accept'));y.click('#accept')
  until(lambda:all(a.evaluate("!!(session?.receivedAudio && session.stream.getVideoTracks().length===0)") for a in (x,y)))
  x.click('#hang');relay()
  assert not errors,errors

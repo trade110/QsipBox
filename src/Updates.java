@@ -72,7 +72,7 @@ public final class Updates extends JobService {
    nm.createNotificationChannel(new NotificationChannel("updates",label(2),3));
    if(!nm.areNotificationsEnabled()||nm.getNotificationChannel("updates").getImportance()==0)return;
    PendingIntent pi=PendingIntent.getActivity(c,JOB,new Intent(Intent.ACTION_VIEW,Uri.parse(PAGE)),PendingIntent.FLAG_IMMUTABLE);
-   nm.notify(JOB,new Notification.Builder(c,"updates").setSmallIcon(android.R.drawable.stat_sys_download_done)
+   nm.notify(JOB,new Notification.Builder(c,"updates").setVisibility(Notification.VISIBILITY_SECRET).setSmallIcon(android.R.drawable.stat_sys_download_done)
     .setContentTitle(title).setContentText(label(5)+" · GitHub").setAutoCancel(true).setContentIntent(pi).build());
    prefs(c).edit().putInt("seen",code).apply();
   }catch(Exception e){show(manual,label(4),false);}finally{if(h!=null)h.disconnect();}

@@ -8,6 +8,7 @@ import java.net.*;
 import org.json.*;
 public class Router extends Service{
  static {System.loadLibrary("box");}
+ native int codecs(String order);
  native int plan(String[] entries);
  native int boot(String[] args,int prefix,int port,int dst,boolean out);
  native int addLine(int i,String[] fields,int port,int dst,boolean out);
@@ -38,13 +39,13 @@ public class Router extends Service{
   wake=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"qsip:box");
   ringtone=RingtoneManager.getRingtone(this,RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE));
   nm.createNotificationChannel(new NotificationChannel("box",Lang.t("مرکز تلفن"),NotificationManager.IMPORTANCE_LOW));
-  NotificationChannel calls=new NotificationChannel("ring",Lang.t("تماس ورودی"),NotificationManager.IMPORTANCE_HIGH);
+  NotificationChannel calls=new NotificationChannel("call_private",Lang.t("تماس ورودی"),NotificationManager.IMPORTANCE_LOW);
   calls.setSound(null,null);nm.createNotificationChannel(calls);
  }
  Notification notice(boolean call){
   PendingIntent pi=PendingIntent.getActivity(this,9,new Intent(this,Home.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_IMMUTABLE);
   PendingIntent end=PendingIntent.getService(this,5,new Intent(this,Router.class).setAction("stop"),PendingIntent.FLAG_IMMUTABLE);
-  Notification.Builder b=new Notification.Builder(this,call?"ring":"box").setContentTitle(call?Lang.t("تماس ورودی"):"Qsip Box").setContentText(call?Lang.t("تماس ورودی"):Lang.t("مرکز تلفن روشن است")).setSmallIcon(android.R.drawable.sym_call_incoming).setContentIntent(pi).setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE);
+  Notification.Builder b=new Notification.Builder(this,call?"call_private":"box").setContentTitle(call?Lang.t("تماس ورودی"):"Qsip Box").setContentText(call?Lang.t("تماس ورودی"):Lang.t("مرکز تلفن روشن است")).setSmallIcon(android.R.drawable.sym_call_incoming).setContentIntent(pi).setOngoing(true).setVisibility(Notification.VISIBILITY_SECRET);
   if(call)b.setCategory(Notification.CATEGORY_CALL);
   else b.addAction(new Notification.Action.Builder(android.R.drawable.ic_delete,Lang.t("خاموش"),end).build());
   return b.build();
@@ -53,16 +54,36 @@ public class Router extends Service{
   if(intent==null||"stop".equals(intent.getAction())){stopSelf();return START_NOT_STICKY;}
   if(current!=null)return START_NOT_STICKY;
   config=intent.getStringExtra("data");current=this;error="";
-  try{startForeground(8,notice(false));wake.acquire();h.post(()->open(intent.getStringExtra("data")));}
+  try{
+   if(android.os.Build.VERSION.SDK_INT>=34&&standalone(config))startForeground(8,notice(false),android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+   else startForeground(8,notice(false));
+   wake.acquire();h.post(()->open(intent.getStringExtra("data")));}
   catch(Exception e){fail(Lang.t("اندروید اجازه اجرای مرکز تلفن را نداد"));}
   return START_NOT_STICKY;
+ }
+ static boolean standalone(String data){
+  try{JSONObject o=new JSONObject(data);return o.optBoolean("remoteOnly")||o.optBoolean("localBox");}catch(Exception ignored){return false;}
  }
  void fail(String s){error=s;ending=true;stopSelf();}
  boolean privateIP(byte[] a){int x=a[0]&255,y=a[1]&255;return x==10||x==192&&y==168||x==172&&y>=16&&y<=31;}
  void open(String data){
   try{
    JSONObject o=new JSONObject(data);
-   if(o.optBoolean("remoteOnly")){
+   if(o.optBoolean("remoteOnly")||o.optBoolean("localBox")){
+    boolean local=o.optBoolean("localBox");
+    String bind="::";
+    if(local){
+     Network selected=cm.getActiveNetwork();NetworkCapabilities cap=cm.getNetworkCapabilities(selected);
+     LinkProperties props=cm.getLinkProperties(selected);bind="";
+     if(cap!=null&&props!=null&&cap.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)&&!cap.hasTransport(NetworkCapabilities.TRANSPORT_VPN)){
+      for(LinkAddress la:props.getLinkAddresses()){
+       InetAddress addr=la.getAddress();
+       if(addr instanceof Inet4Address&&privateIP(addr.getAddress())){bind=addr.getHostAddress();break;}
+      }
+     }
+     if(bind.isEmpty()){fail(Lang.t("وای‌فای خصوصی و آدرس مرکز را بررسی کنید"));return;}
+    }
+    final String address=bind;
     JSONArray d=o.getJSONArray("directory");if(d.length()<2||d.length()>9)throw new IllegalArgumentException();
     String numbers="";
     for(int i=0;i<d.length();i++){
@@ -71,8 +92,8 @@ public class Router extends Service{
      numbers+=(i==0?"":",")+num;
     }
     Room hub=new Room("200");hub.configure(numbers,new String[d.length()-1]);room=hub;ChatAlert.watch(this,hub);
-    Room.run(()->{LocalRoom.host(hub,"::",null,null);if(!hub.stopped&&!ending)fail(hub.issue);});
-    snapshot=new JSONObject().put("v",new JSONArray("[1]")).put("remote",true).put("ip","").put("kind","Internet").put("lan",false).toString();
+    Room.run(()->{LocalRoom.host(hub,address,null,null);if(!hub.stopped&&!ending)fail(hub.issue);});
+    snapshot=new JSONObject().put("v",new JSONArray("[1]")).put("remote",!local).put("boxOnly",true).put("ip",local?address:"").put("kind",local?"Wi-Fi":"Internet").put("lan",local).toString();
     return;
    }
    net=cm.getActiveNetwork();NetworkCapabilities c=cm.getNetworkCapabilities(net);
@@ -99,7 +120,7 @@ public class Router extends Service{
     }
     numbers.append(fields[2*i]);
    }
-   if(plan(fields)!=0)throw new IllegalArgumentException();
+   if(codecs(new JSONObject(getSharedPreferences("invites",0).getString("settings","{}")).optString("sipOrder","AUGO"))!=0||plan(fields)!=0)throw new IllegalArgumentException();
    int r=boot(new String[]{ip,o.getString("a"),o.getString("b"),"","","","",""},lan?addr.getPrefixLength():0,5060,200,false);
    if(r!=0){fail(Lang.t("خطای شروع مرکز تلفن • ")+r);return;}
    if(lan){

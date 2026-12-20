@@ -29,7 +29,7 @@ header{gap:5px}#language{font:600 13px system-ui;direction:ltr;min-height:38px;h
 <h2>Extensions</h2>
 <article><div id=directory></div><button id=manage class=light onclick="go('setup');$('deskPanel').scrollIntoView()">Manage extensions</button></article>
 <details id=access hidden><summary>Manual details</summary><code id=addr></code><p>Tap QR beside a guest on Home.</p></details>
-<article><div class=flex><b>Carrier lines</b><span class=tag id=line></span></div><p id=how style="margin:9px 0"></p><button class=light onclick="go('setup')">Lines and network</button></article>
+<article><div class=flex><b>Carrier lines</b><span class=tag id=line></span></div><p id=how style="margin:9px 0"></p><button class=light onclick="section07(0)">Lines and network</button></article>
 <p id=last></p>
 </section>
 <section id=dial hidden><h1>Keypad</h1><p id=hint></p><label id=which hidden>Outbound line<select id=pick></select></label><div class=flex dir=ltr><input inputmode=tel id=digits maxlength=11 placeholder="Number" aria-label="Number"><button class="tiny light" onclick="$('digits').value=$('digits').value.slice(0,-1)" aria-label="Clear">⌫</button></div><div id=keys></div><button id=call onclick="dial()">Call from extension 200</button></section>
@@ -60,14 +60,14 @@ header{gap:5px}#language{font:600 13px system-ui;direction:ltr;min-height:38px;h
 <div class=flex><select id=peer aria-label="Choose extension" onchange="draw()"></select><button class=tiny style="white-space:nowrap" id=video onclick="videoCall()">Video call</button></div>
 <div id=stage hidden><img hidden id=still alt="Video call"><video id=remote autoplay playsinline></video><video id=near muted autoplay playsinline></video><p id=videoState style="color:white"></p>
 <div class=flex><button id=accept class=light onclick="acceptVideo()">Answer with video</button><button id=mute onclick="toggleTrack('audio')">Microphone</button><button id=cam onclick="toggleTrack('video')">Camera</button><button id=hang onclick="endVideo()">End</button></div></div>
-<div id=chatlog></div><div class=flex id=compose><input id=msg maxlength=1200 placeholder="Message…" aria-label="Message" onkeydown="if(event.key==='Enter')sendText()"><button class=tiny id=send onclick="sendText()">Send</button></div>
+<div id=chatlog></div><div class=flex id=compose><input id=msg maxlength=1200 placeholder="Message…" aria-label="Message" onkeydown="if(event.key==='Enter'&&cfg.enter!==false)sendText()"><button class=tiny id=send onclick="sendText()">Send</button></div>
 <p>Messages last for this session only. Keep the app visible for incoming video calls.</p>
 </div><p id=chatnote></p>
 <button class=delete id=leave hidden onclick="leaveRoom()">Leave chat</button>
 </section>
 <section id=talk hidden><article id=phone class="hero center"><b id=phase></b><h1 id=who dir=ltr></h1><p id=timer dir=ltr></p><small id=mode></small><button id=answer onclick="Box.command('answer')">Answer</button><button id=speaker onclick="speaker()">Speaker</button><button id=end onclick="Box.command('end')">Hang up</button></article></section>
 </main>
-<nav id=nav><button id=nhome onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 10L12 3l9 7v10H3zM9 20v-7h6v7"/></svg>Home</button><button id=ndial onclick="go('dial')"><svg viewBox="0 0 24 24" id=pad></svg>Keypad</button><button id=nchat onclick="go('chat')"><svg viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4zM8 9h8M8 13h5"/></svg>Chat</button><button id=nsetup onclick="go('setup')"><svg viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Setup</button></nav>
+<nav id=nav><button id=nhome onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 10L12 3l9 7v10H3zM9 20v-7h6v7"/></svg>Home</button><button id=ndial onclick="go('dial')"><svg viewBox="0 0 24 24" id=pad></svg>Keypad</button><button id=nchat onclick="go('chat')"><svg viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4zM8 9h8M8 13h5"/></svg>Chat</button><button id=nsetup onclick="section07(0)"><svg viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Setup</button></nav>
 <script>/*PAIR_LIB*/</script>
 <script>
 const dict=["Manage extensions", "Host", "Name", "Number", "Use unique 1–8 digit numbers without a leading zero.", "Replace both passwords", "Delete extension", "Scan QR", "Contains credentials. Show only to its owner. Valid until you rotate passwords.", "Manual details", "Close", "Wrong app or invalid code.", "Check camera access.", "Choose an empty slot without a locked profile.", "Set up unencrypted local SIP? Private Wi-Fi only", "Scan the code on the host", "Connected", "Waiting", "Add extension", "Wi-Fi extensions", "Allow guest outbound calls", "Call", "Internal only · No carrier", "Tap QR beside a guest on Home.", "Enter a valid extension or phone number.", "1–8 digits • ↻ reset keys • × delete"]
@@ -166,7 +166,7 @@ function directoryOK(){
  const seen=new Set()
  for(let x of book){
   if(!/^[1-9]\d{0,7}$/.test(x.number)||seen.has(x.number)){
-   go('setup');txt('bad',dict[4]);show('bad',true);$('bad').scrollIntoView();return false
+   section07(4);txt('bad',dict[4]);show('bad',true);$('bad').scrollIntoView();return false
   }
   seen.add(x.number)
  }
@@ -222,7 +222,7 @@ function readLines(){
  for(let i=0;i<$('trunk').childElementCount;i++){
   let suffix=i||'',get=k=>val(k+suffix),host=get('host'),number=get('num'),pass=$('pass'+suffix).value,port=+get('port'),auth=get('auth')||number,route=+get('route'),out=check('out'+suffix),enabled=check('enabled'+suffix)
   if(!/^[a-zA-Z0-9.-]+$/.test(host)||!/^\d{1,32}$/.test(number)||!pass||!Number.isInteger(port)||port<1||port>65535||/[\r\n]/.test(auth)||lines.some(l=>l.host===host&&l.port===port&&l.number===number)){
-    go('setup');txt('bad','Line details '+(i+1)+' incomplete, invalid or duplicated.');show('bad',true);$('bad').scrollIntoView();return null
+    section07(4);txt('bad','Line details '+(i+1)+' incomplete, invalid or duplicated.');show('bad',true);$('bad').scrollIntoView();return null
   }
   lines.push({host,number,pass,auth,route,port,out,enabled})
  }
@@ -236,17 +236,18 @@ function go(p){
  if(session&&p!==page&&p!=="talk")return; if(p==="chat")$("nchat").classList.remove("new"); page=p;for(let i of ['home','dial','setup','chat','talk']){show(i,i===p);if(i!=='talk')$('n'+i).className=i===p?'sel':''}
  focusPeer();show('nav',p!=='talk');$('access').open=false;scrollTo(0,0)
 }
-function back(){if($('pairLayer')){closePair();return true}if(session){endVideo();return true}if(page==='talk'||page==='home')return false;go('home');return true}
-function forget(){if(!confirm('Clear all settings and passwords?'))return;Box.command('forget');c={};init();refresh()}
+function back(){if($('pairLayer')){closePair();return true}if(session){endVideo();return true}if(page==='setup'&&subPage){section07(0);return true}if(page==='talk'||page==='home')return false;go('home');return true}
+function forget(){if(!confirm('Clear all settings and passwords?'))return;Box.command('forget');c={};cfg={};init();refresh()}
 function localOnly(){
  if(state.running||c.lines?.length||check('isp'))return
  $('net').value='w';$('lan').checked=true;$('isp').checked=false;change()
  if(directoryOK())power()
 }
 function power(){
- if(!state.running&&c.remoteOnly&&page==='home'){advanced();return}
+ if(!state.running&&c.remoteOnly&&page==='home'){pendingQR=0;advanced();return}
+ if(!state.running&&c.localBox&&page==='home'){Box.start(JSON.stringify(c));return}
  if(state.running){Box.command('stop');return}
- if(!c.save&&!c.host&&page==='home'&&!c.lan){go('setup');return}
+ if(!c.save&&!c.host&&page==='home'&&!c.lan){section07(1);return}
  if(!directoryOK())return
  let lines=check('isp')?readLines():[]
  if(!lines)return
@@ -261,9 +262,10 @@ function refresh(){
  txt('sub',live?(lan?'Connect other phones to this Wi-Fi.':'This phone receives calls.'):run?'Checking network':c.host?'Enable the approved network.':'Start on private Wi-Fi without a line.')
  txt('conn',live?(state.kind||'Wi-Fi')+'  ·  '+state.ip:'');$('led').className=live?'dot on':'dot'
  txt('power',run?'Stop PBX':c.lan||c.host?'Start PBX':'Start setup');$('power').className=run?'stop':''
+ if(state.boxOnly&&!state.remote){txt('head',ui[29]);txt('sub',ui[30]);txt('conn',state.ip+' · 5100')}
  if(state.remote){txt('head',ui[1]);txt('conn','TCP 5100');txt('sub',ui[30]);$('call').disabled=true}
  showDirectory(live,lan,v)
- show('access',live&&lan);txt('addr',live?state.ip+':5098':'')
+ show('access',live&&lan&&!state.boxOnly);txt('addr',live?state.ip+':5098':'')
  const lines=c.lines||[],codes=v[11]||[v[1]],busy=v[12]||[]
  ok=live&&codes.some(x=>x===200)
  txt('line',lines.length? (live?codes.filter(x=>x===200).length:0)+' of '+lines.length+' Connected':'No line')
@@ -272,7 +274,7 @@ function refresh(){
  $('settings').disabled=run;txt('lock',run?'Stop the PBX before editing.':'Select the active network.');txt('apply',run?'Stop to edit':'Apply and start');show('forget',!run&&c.save)
  txt('hint',!live?'Start the PBX first.':ok?'Enter full number starting with 0.':'Enter a connected extension.');$('call').disabled=!live||!!state.remote;txt('call',dict[21]+' · '+(c.directory||book)[0].number)
  show('joinShortcut',!run&&!me)
- if(state.remote||me&&me!=='200'){
+ if(state.boxOnly||state.remote||me&&me!=='200'){
   $('call').disabled=!users.length;txt('call',ui[16]+' · '+extLabel(me));txt('hint',ui[24]+'  '+users.map(extLabel).join(' • '));show('which',false)
  }
  if(ph&&v[9]){
@@ -284,7 +286,7 @@ function refresh(){
 }
 function speaker(){sp=!sp;Box.command(sp?'speaker':'ear');txt('speaker',sp?'Speaker off':'Speaker on')}
 function dial(){let n=val('digits')
- if(state.remote||(me&&me!=='200')){
+ if(state.boxOnly||state.remote||(me&&me!=='200')){
   const match=users.find(id=>extLabel(id)===n)
   if(!match)return alert(dict[17])
   openThread(match);videoCall(true);return
@@ -310,11 +312,11 @@ function draw(){focusPeer();peerControls();
  log.scrollTop=log.scrollHeight
 }
 function record(id,body,mine){
- let list=logs[id]||(logs[id]=[]);list.push({body,mine,time:new Date().toTimeString().slice(0,5)});if(list.length>80)list.shift()
+ let list=logs[id]||(logs[id]=[]);list.push({body,mine,time:new Date().toTimeString().slice(0,5)});if(list.length>(+cfg.limit||80))list.splice(0,list.length-(+cfg.limit||80))
  if(!mine&&(page!=='chat'||$('peer').value!==id)){unread[id]=(unread[id]||0)+1;$('nchat').classList.add('new')}
  draw()
 }
-function post(id,obj){Box.post(id,JSON.stringify(obj))}
+function post(id,obj){if(['offer','answer','relay'].includes(obj.type))obj.media7=true;Box.post(id,JSON.stringify(obj))}
 function sendText(){
  let body=$('msg').value.trim(),id=$('peer').value
  if(!body||!users.includes(id))return
@@ -388,7 +390,8 @@ async function startMedia(s){
  try{
   s.ac=new (window.AudioContext||window.webkitAudioContext)()
   s.ac.resume().catch(()=>{})
-  let stream=await navigator.mediaDevices.getUserMedia({video:s.audioOnly?false:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:20},facingMode:'user'},audio:{echoCancellation:true}})
+  const [width,height]=(cfg.resolution||'640×480').split('×').map(Number)
+  let stream=await navigator.mediaDevices.getUserMedia({video:s.audioOnly?false:{width:{ideal:width},height:{ideal:height},frameRate:{ideal:+cfg.fps||20},facingMode:'user'},audio:{echoCancellation:cfg.aec!==false,noiseSuppression:cfg.ns!==false,autoGainControl:cfg.agc!==false}})
   if(session!==s){stream.getTracks().forEach(t=>t.stop());return}
   $('near').srcObject=s.stream=stream
 
@@ -399,6 +402,7 @@ async function startMedia(s){
   if(!window.RTCPeerConnection){if(s.offer){relayMedia(s,true);return}post(s.peer,{type:'offer',sdp:'',via:true,id:s.id});return}
   let pc=s.pc=new RTCPeerConnection({iceServers:[]})
   for(let t of stream.getTracks())pc.addTrack(t,stream)
+  preferCodecs(pc)
   pc.ontrack=e=>{if(session===s&&e.streams[0]){$('remote').srcObject=e.streams[0];$('remote').play().catch(()=>{})}}
   pc.oniceconnectionstatechange=()=>{
    if(session!==s)return
@@ -412,6 +416,7 @@ async function startMedia(s){
   }
   if(s.offer)await pc.setRemoteDescription({type:'offer',sdp:s.offer})
   await pc.setLocalDescription(s.offer?await pc.createAnswer():await pc.createOffer())
+  setBitrate(pc)
   if(pc.iceGatheringState!=='complete')await new Promise(resolve=>{pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')resolve()};setTimeout(resolve,2200)})
   if(session!==s)return
   let noPath=!pc.localDescription.sdp.includes('a=candidate:')
@@ -432,17 +437,23 @@ function relayMedia(s,notify){
  if(!s.audioOnly)s.frames=setInterval(()=>{
   if(session!==s||!s.stream.getVideoTracks()[0].enabled||!$('near').videoWidth)return
   ctx.drawImage($('near'),0,0,320,240)
-  let b=canvas.toDataURL('image/jpeg',.45).split(',')[1]
-  if(b.length>18000)b=canvas.toDataURL('image/jpeg',.22).split(',')[1]
-  if(b.length<=18000)post(s.peer,{type:'frame',id:s.id,b})
- },155)
+  let url=canvas.toDataURL(s.media7&&cfg.imageFormat==='WebP'?'image/webp':'image/jpeg',.45)
+  let b=url.split(',')[1],webp=url.startsWith('data:image/webp')
+  if(b.length>18000){webp=false;b=canvas.toDataURL('image/jpeg',.22).split(',')[1]}
+  if(b.length<=18000)post(s.peer,{type:'frame',id:s.id,b,webp})
+ },Math.round(1000/(+cfg.relayFps||7)))
  let ac=s.ac,source=ac.createMediaStreamSource(s.stream)
  let processor=s.processor=ac.createScriptProcessor(2048,1,1)
  source.connect(processor);processor.connect(ac.destination)
  processor.onaudioprocess=e=>{
   if(session!==s||!s.stream.getAudioTracks()[0].enabled)return
   let f=e.inputBuffer.getChannelData(0),bytes=''
-  for(let i=0;i<f.length;i++)bytes+=String.fromCharCode(Math.round(Math.max(-1,Math.min(1,f[i]))*127)+128)
+  const wide=s.media7&&cfg.pcm==='16'
+  for(let i=0;i<f.length;i++){
+   let sample=Math.max(-1,Math.min(1,f[i]))
+   if(wide){let v=Math.round(sample*32767);bytes+=String.fromCharCode(v&255,(v>>8)&255)}
+   else bytes+=String.fromCharCode(Math.round(sample*127)+128)
+  }
   post(s.peer,{type:'sound',rate:ac.sampleRate,id:s.id,b:btoa(bytes)})
  }
  txt('videoState','Connecting via PBX…')
@@ -450,11 +461,11 @@ function relayMedia(s,notify){
 function receiveMedia(s,o){
  if(!s.relay||s!==session||typeof o.b!=='string'||o.b.length>18000)return
  if(o.type==='frame'){
-  $('still').src='data:image/jpeg;base64,'+o.b;s.receivedVideo=true
+  $('still').src=(o.webp?'data:image/webp;base64,':'data:image/jpeg;base64,')+o.b;s.receivedVideo=true
  }else if(o.type==='sound'&&Number.isInteger(o.rate)&&o.rate>=8000&&o.rate<=96000){
-  let ac=s.ac,bytes=atob(o.b);if(bytes.length!==2048)return
-  let b=ac.createBuffer(1,bytes.length,o.rate),f=b.getChannelData(0)
-  for(let i=0;i<f.length;i++)f[i]=(bytes.charCodeAt(i)-128)/128
+  let ac=s.ac,bytes=atob(o.b);if(bytes.length!==2048&&bytes.length!==4096)return
+  let b=ac.createBuffer(1,2048,o.rate),f=b.getChannelData(0)
+  for(let i=0;i<f.length;i++)f[i]=bytes.length===2048?(bytes.charCodeAt(i)-128)/128:(((bytes.charCodeAt(i*2)|(bytes.charCodeAt(i*2+1)<<8))<<16)>>16)/32768
   if(s.next>ac.currentTime+.48)return
   let src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination)
   let start=s.next>=ac.currentTime?s.next:ac.currentTime+.09;src.start(start);s.next=start+b.duration;s.receivedAudio=true
@@ -466,9 +477,10 @@ function signal(id,o){
  if(typeof o.id!=='string'||o.id.length!==18)return
  if(o.type==='offer'&&typeof o.sdp==='string'){
   if(session||page==='talk'||document.hidden){post(id,{type:'busy',id:o.id});return}
-  go('chat');$('peer').value=id;draw();session={audioOnly:!!o.audioOnly,id:o.id,peer:id,offer:o.sdp,via:!!o.via};stage(true);return
+  go('chat');$('peer').value=id;draw();session={media7:!!o.media7,audioOnly:!!o.audioOnly,id:o.id,peer:id,offer:o.sdp,via:!!o.via};stage(true);return
  }
  let s=session;if(!s||s.id!==o.id||id!==s.peer)return
+ if(o.media7)s.media7=true
  if(o.type==='relay'&&s.stream){relayMedia(s,false);return}
  if(o.type==='frame'||o.type==='sound'){receiveMedia(s,o);return}
  if(o.type==='answer'&&s.pc&&!s.offer)s.pc.setRemoteDescription({type:'answer',sdp:o.sdp}).catch(()=>failed(s))
@@ -476,5 +488,6 @@ function signal(id,o){
 }
 
 /*INVITES*/
+$('nsetup').onclick=()=>section07(0)
 init();go('home');refresh();setInterval(refresh,400);setInterval(()=>{if(session)pollRoom()},40);setInterval(()=>{if(!session)pollRoom()},280)
 </script></html>

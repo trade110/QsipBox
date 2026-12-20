@@ -11,7 +11,7 @@ with sync_playwright() as pw:
   a.set_default_timeout(3000)
   a.on('pageerror',lambda e: (print(e),errors.append(str(e))))
   a.on('dialog',lambda d:d.accept())
-  a.add_init_script("""window.SIP={init(){},connect:v=>window.account=JSON.parse(v)};window.mock={};window.Box={read:()=>'{}',status:()=>JSON.stringify(mock),messages:()=>mock.running?JSON.stringify({id:'200',online:'200,201',pin:'a'.repeat(32),numbers:'7,12,4321'}):'{}',join:x=>window.joined=x,start:x=>{window.cfg=JSON.parse(x);mock={running:true,v:[1,0,0,1,0,0,0,'',0,0,-1,[],[],1],kind:'Wi-Fi',ip:'192.168.1.23',lan:cfg.lan}},command:x=>window.sent=x}""")
+  a.add_init_script("""window.SIP={init(){},connect:v=>window.account=JSON.parse(v)};window.mock={};window.Box={read:()=>'{}',status:()=>JSON.stringify(mock),messages:()=>mock.running?JSON.stringify({id:'200',online:'200,201',pin:'a'.repeat(32),numbers:'7,12,4321'}):'{}',join:x=>window.joined=x,start:x=>{window.cfg=JSON.parse(x);mock={running:true,v:[1,0,0,1,0,0,0,'',0,0,-1,[],[],1],kind:'Wi-Fi',ip:'192.168.1.23',lan:window.cfg.lan}},command:x=>window.sent=x}""")
   a.route("https://box.invalid/",lambda route:route.fulfill(content_type='text/html',body=(d/(lang+'.html')).read_text().replace('/*INVITES*/',(d/'invites.js').read_text()).replace('/*INVITE_STYLE*/',(d/'invites.css').read_text()).replace('/*PAIR_LIB*/',(d/'pair-lib.js').read_text()).replace('url(vazir.ttf)','url(data:font/ttf;base64,'+__import__('base64').b64encode((d/'vazir.ttf').read_bytes()).decode()+')')))
   a.goto('https://box.invalid/')
   assert not errors,errors

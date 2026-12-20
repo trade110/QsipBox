@@ -15,3 +15,32 @@ button.person{background:white;display:flex;align-items:center;gap:12px;text-ali
 #compose{padding:9px;background:#eae9e1;border-radius:0 0 18px 18px;gap:7px}#compose input{border:0;border-radius:25px;margin:0;min-width:0}#compose button{border-radius:24px;min-width:60px;font-size:14px;padding:8px}
 .decision:not(:empty){padding-bottom:10px}#guest p{margin:10px 0}#pair{margin-bottom:12px}#access{display:none}
 #social #peer{background:#0c5a50;color:white;direction:inherit}#chatlog time{margin:0 7px}
+#setup:not([data-sub="4"])>:is(#lock,#settings,.warn,#apply,#forget),#deskPanel,#setup #alerts{display:none!important}
+#setup[data-sub="4"] #deskPanel{display:block!important}
+#setup h1{font-size:23px;margin:8px 0 14px}
+#setup .softBack{background:none;color:#086960;text-align:start;padding:0;min-height:34px;width:auto}
+#setup .softBack:before{content:"‹ ";font-size:20px}
+.menuCard{padding:0 14px;margin:0 0 14px}
+.choice,.extRow,.settingRow,.codecItem{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid #edf1ef}
+.choice:last-child,.extRow:last-child,.settingRow:last-child{border:0}
+button.choice{border-radius:0;padding:10px 0;min-height:60px;text-align:start;background:transparent;color:#163137;font-size:15px}
+.choice span{flex:1;min-width:0}.choice b,.choice small{display:block}.choice small{font-weight:400;color:#597373;direction:ltr;unicode-bidi:plaintext;font:13px Arial;padding-top:4px;white-space:normal}
+.choice em{font:24px Arial;color:#8da3a3}html[dir=rtl] .choice em{transform:rotate(180deg)}
+.choice i{border-radius:11px;flex:0 0 36px;height:36px;display:grid;place-items:center;background:#e4f6ee;color:#097964}
+.choice svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.menuCard:nth-child(2) .choice i{background:#e8f1ff;color:#3564a9}
+.menuCard:nth-child(3) .choice i{background:#f1ebfe;color:#694aa3}
+.menuCard:nth-child(4) .choice i{background:#fff1e1;color:#945214}
+.choice:active{background:#eaf5f2}
+.extRow .person{flex:1;min-width:0;border:0}.miniQR{font-size:13px;width:auto;max-width:38%;padding:7px 12px;min-height:42px;background:#e1f5ee;color:#076455}
+.mediaCard h3{color:#096b5c;font-size:14px;margin:15px 0 4px}.mediaCard h3:first-child{margin-top:0}
+.mediaCard p{font-size:13px}.mediaCard .settingRow{margin:0;font-weight:500;justify-content:space-between}
+.settingRow select{max-width:48%;min-width:95px;direction:ltr;font-size:14px;padding:6px;min-height:38px}
+.codecItem{direction:ltr;gap:7px}.codecItem b{flex:1;font:600 15px Arial}
+.codecItem button{width:39px;min-height:39px;margin:0;background:#e6f4f1;color:#086357;padding:4px;font-size:21px}
+.settingRow input,.codecItem input{appearance:none;position:relative;width:44px;height:25px;min-height:25px;background:#c7d5d6;flex:0 0 44px;border-radius:30px;margin:0;padding:0}
+.settingRow input:checked,.codecItem input:checked{background:#00816c}
+.settingRow input:after,.codecItem input:after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:white}
+.settingRow input:checked:after,.codecItem input:checked:after{left:22px}
+#pairCode{image-rendering:pixelated;aspect-ratio:1/1;min-width:0}.host07{display:block;font-size:13px;overflow-wrap:anywhere}
+#menu07>button{margin-bottom:10px}

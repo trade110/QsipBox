@@ -47,11 +47,16 @@ final class Room {
   final String secret=random();
   final long until;
   final int grace;
+  String payload;
   Ticket(int minutes,int grace){until=System.nanoTime()+TimeUnit.MINUTES.toNanos(minutes);this.grace=grace;}
   boolean valid(){return System.nanoTime()<until;}
  }
  static boolean endpoint(String e){
   return e!=null&&e.length()<=120&&(e.matches("[a-zA-Z0-9][a-zA-Z0-9.-]{1,118}[a-zA-Z0-9]")||e.matches("[a-fA-F0-9:]{2,45}"));
+ }
+ synchronized String ticket(String id){
+  Ticket t=tickets.get(id);
+  return t==null||!t.valid()||stopped?"":t.payload;
  }
  synchronized String invite(String id,String addr,int minutes,int grace){
   if(!me.equals("200")||stopped||context==null||pin.isEmpty()||!id.matches("20[1-8]")||Integer.parseInt(id)-201>=access.length||links.containsKey(id)||minutes<1||minutes>60||grace<1||grace>60)return "";
@@ -59,7 +64,7 @@ final class Room {
   if(remote?!endpoint(addr)||!"::".equals(local):local==null||"::".equals(local))return "";
   cancel(id);
   Ticket t=new Ticket(minutes,grace);tickets.put(id,t);
-  return "QB2/"+(remote?addr:local)+"/"+id+"/"+t.secret+"/"+pin+"/"+(remote?"D":"-");
+  return t.payload="QB2/"+(remote?addr:local)+"/"+id+"/"+t.secret+"/"+pin+"/"+(remote?"D":"-");
  }
  void cancel(String id){tickets.remove(id);}
  synchronized void decide(String id,boolean allow){

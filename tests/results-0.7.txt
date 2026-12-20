@@ -1,0 +1,24 @@
+PASS: Persian extension, codec order, video, message settings, delayed startup, generated QR PNG roundtrip and reissue
+index OK
+en OK
+de OK
+ar OK
+fr OK
+ru OK
+zh OK
+8 extensions registered, no trunk
+12 4321 500 Hz 5164
+4321 12 500 Hz 5091
+12345678 910001 500 Hz 5272
+910001 12345678 500 Hz 4993
+Host and long extension bidirectional OK
+Eight TLS guests with variable-length directory, 910001 to 12345678 passed
+Direct IPv6, pending isolation, revoke and replay passed
+TLS pin, secret rejection and presence OK
+200 -> 201 -> 202 -> 200 confidential transport and UTF-8 chat routing OK
+Routing messages and media through Room.java using TLS
+UI five lines and handset selection OK
+Video fallback after simulated ICE interruption OK
+Simulated ICE Persian chat, consent, two-way video + audio, mute and camera release OK
+Two-way audio without camera stream OK
+Host build compiled without Opus, Opus-only SIP was rejected (-26). Android ARM64 shared library verified to include the Opus initializer. Android handset, real carrier and notification UI tests pending.

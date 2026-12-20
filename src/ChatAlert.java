@@ -16,12 +16,16 @@ final class ChatAlert {
     JSONObject m=new JSONObject(packet.substring(3));
     if(!"msg".equals(m.optString("type"))||!(m.opt("body") instanceof String)||m.optString("body").trim().isEmpty())return;
     NotificationManager nm=c.getSystemService(NotificationManager.class);
-    if(!nm.areNotificationsEnabled())return;
-    nm.createNotificationChannel(new NotificationChannel("messages",Updates.label(6),4));
+    if(!nm.areNotificationsEnabled()||!new JSONObject(c.getSharedPreferences("invites",0).getString("settings","{}")).optBoolean("alerts",true))return;
+    NotificationChannel previous=nm.getNotificationChannel("messages");
+    if(previous!=null&&previous.getImportance()==0)return;
+    NotificationChannel channel=new NotificationChannel("messages_quiet",Updates.label(6),NotificationManager.IMPORTANCE_LOW);
+    channel.setLockscreenVisibility(Notification.VISIBILITY_SECRET);channel.setSound(null,null);
+    channel.enableVibration(false);nm.createNotificationChannel(channel);
     Intent open=new Intent(c,Home.class).setAction("chat").putExtra("peer",from)
       .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
     PendingIntent pi=PendingIntent.getActivity(c,Integer.parseInt(from),open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-    nm.notify(ID+Integer.parseInt(from),new Notification.Builder(c,"messages")
+    nm.notify(ID+Integer.parseInt(from),new Notification.Builder(c,"messages_quiet").setOnlyAlertOnce(true)
      .setContentTitle("Qsip Box").setContentText(Updates.label(6)).setAutoCancel(true)
      .setVisibility(Notification.VISIBILITY_SECRET).setCategory(Notification.CATEGORY_MESSAGE)
      .setSmallIcon(android.R.drawable.sym_action_chat).setContentIntent(pi).build());

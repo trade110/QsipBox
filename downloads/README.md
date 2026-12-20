@@ -1,6 +1,6 @@
 # Qsip Plus · Android 8+ · ARM64
 
-- [Qsip Box 0.6.0](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.6.0-Plus.apk) — Android PBX, single-use QR invitations, voice, video and chat · [Guide](../DIRECTORY.md) · [راهنما](../DIRECT-0.6.fa.md)
+- [Qsip Box 0.7.0](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/QsipBox-0.7.0-Plus.apk) — Android PBX, single-use QR invitations, voice, video and chat · [Guide](../DIRECTORY.md) · [راهنما](../DIRECT-0.7.fa.md)
 - [Qsip 0.8.0](https://raw.githubusercontent.com/trade110/QsipBox/main/downloads/Qsip-0.8.0-Plus.apk) — SIP softphone
 
 [SHA-256 checksums](SHA256SUMS)

@@ -33,6 +33,7 @@ public class ManyRoom{
   if(h.links.containsKey("201"))throw new AssertionError();
   String old=h.invite("201","",1,1);
   String invite=h.invite("201","",1,1);
+  if(!h.ticket("201").equals(invite)||old.equals(invite)||!h.ticket("202").isEmpty())throw new AssertionError("ticket retrieval");
   replay.join(ip,old.split("/")[3],pin,new Socket());
   if(h.links.containsKey("201"))throw new AssertionError();
   for(Room c:clients)c.stop();h.stop();

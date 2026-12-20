@@ -37,7 +37,7 @@ public class Home extends Activity{
   String s=pending;pending=null;
   if(s==null||Router.current!=null)return;
   try{
-   if(checkSelfPermission("android.permission.RECORD_AUDIO")!=0){Router.error=Lang.t("مجوز میکروفون برای داخلی ۲۰۰ لازم است").replace("۲۰۰","").replace("200","");return;}
+   if(!Router.standalone(s)&&checkSelfPermission("android.permission.RECORD_AUDIO")!=0){Router.error=Lang.t("مجوز میکروفون برای داخلی ۲۰۰ لازم است").replace("۲۰۰","").replace("200","");return;}
    if(new JSONObject(s).getBoolean("save"))prefs.edit().putString("line",secure(s,true)).apply();else prefs.edit().remove("line").apply();
    Router.error="";startForegroundService(new Intent(this,Router.class).putExtra("data",s));
   }catch(Exception e){Router.error=Lang.t("خطا در ذخیره یا شروع سرویس");}
@@ -55,9 +55,17 @@ public class Home extends Activity{
  public void onPause(){visible=false;ChatAlert.reading="";super.onPause();}
  Room room(){Router r=Router.current;return r==null?guest:r.room;}
  PermissionRequest camera;
+ String[] missingMedia(PermissionRequest req){
+  java.util.ArrayList<String> missing=new java.util.ArrayList<>();
+  for(String resource:req.getResources()){
+   String permission=PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)?"android.permission.CAMERA":"android.permission.RECORD_AUDIO";
+   if(checkSelfPermission(permission)!=0)missing.add(permission);
+  }
+  return missing.toArray(new String[0]);
+ }
  void allowCamera(){
   PermissionRequest req=camera;camera=null;if(req==null)return;
-  if(checkSelfPermission("android.permission.CAMERA")==0&&checkSelfPermission("android.permission.RECORD_AUDIO")==0&&!isFinishing())req.grant(req.getResources());
+  if(missingMedia(req).length==0&&!isFinishing())req.grant(req.getResources());
   else req.deny();
  }
  byte[] saving;
@@ -121,6 +129,17 @@ public class Home extends Activity{
     }
    }catch(Exception e){problem();}});
   }
+  @JavascriptInterface public String ticket(String id){
+   Room r=room();return r==null?"":r.ticket(id);
+  }
+  @JavascriptInterface public boolean saveBook(String json){
+   if(Router.current!=null)return false;
+   try{
+    JSONObject data=new JSONObject(read());JSONArray d=new JSONArray(json);
+    data.put("directory",d).put("save",true);
+    return prefs.edit().putString("line",secure(data.toString(),true)).commit();
+   }catch(Exception e){return false;}
+  }
   @JavascriptInterface public String invite(String id,String addr,int minutes,int grace){
    Room r=room();return r==null?"":r.invite(id,addr,minutes,grace);
   }
@@ -144,7 +163,7 @@ public class Home extends Activity{
    boolean remote=!f[5].equals("-");
    if(remote&&(!Room.endpoint(f[1])||!"D".equals(f[5])))return;
    leave();Room g=new Room(f[2]);guest=g;ChatAlert.watch(Home.this,g);
-   runOnUiThread(()->{if(guest==g){Live.start(Home.this);Updates.permission(Home.this);}});
+   runOnUiThread(()->{if(guest==g){Live.start(Home.this);}});
    Room.run(()->{
     try{
      if(remote){g.join(f[1],f[3],f[4],new java.net.Socket());return;}
@@ -160,7 +179,7 @@ public class Home extends Activity{
    Room r=room();if(r==null)return "{}";
    try{
     java.util.List<String> recv=new java.util.ArrayList<>();r.inbox.drainTo(recv,20);
-    return new JSONObject().put("id",r.me).put("states",r.states()).put("online",r.online).put("numbers",r.numbers).put("issue",Lang.t(r.issue)).put("pin",r.pin).put("items",new JSONArray(recv)).toString();
+    return new JSONObject().put("id",r.me).put("states",r.states()).put("ready",r.context!=null&&!r.stopped&&r.listener!=null&&!r.listener.isClosed()).put("online",r.online).put("numbers",r.numbers).put("issue",Lang.t(r.issue)).put("pin",r.pin).put("items",new JSONArray(recv)).toString();
    }catch(Exception e){return "{}";}
   }
   @JavascriptInterface public void post(String to,String body){
@@ -175,16 +194,14 @@ public class Home extends Activity{
   }
   @JavascriptInterface public void command(String msg){
    if(msg.equals("stop")){runOnUiThread(()->stopService(new Intent(Home.this,Router.class)));return;}
-   if(msg.equals("forget")){prefs.edit().clear().apply();return;}
+   if(msg.equals("forget")){prefs.edit().clear().apply();getSharedPreferences("invites",0).edit().clear().apply();return;}
    Router r=Router.current;if(r!=null)r.command(msg);
   }
   @JavascriptInterface public void start(String data){leave();
    runOnUiThread(()->{
     if(Router.current!=null||pending!=null)return;
     pending=data;
-    if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
-     requestPermissions(new String[]{"android.permission.RECORD_AUDIO","android.permission.POST_NOTIFICATIONS"},1);
-    else if(checkSelfPermission("android.permission.RECORD_AUDIO")!=0)requestPermissions(new String[]{"android.permission.RECORD_AUDIO"},1);
+    if(!Router.standalone(data)&&checkSelfPermission("android.permission.RECORD_AUDIO")!=0)requestPermissions(new String[]{"android.permission.RECORD_AUDIO"},1);
     else startBox();
    });
   }
@@ -193,6 +210,10 @@ public class Home extends Activity{
  public void onCreate(Bundle state){
   super.onCreate(state);Lang.init(this);Updates.schedule(this);
   prefs=getSharedPreferences("p",MODE_PRIVATE);
+  if(Build.VERSION.SDK_INT>=33&&!Updates.prefs(this).getBoolean("asked",false)){
+   Updates.prefs(this).edit().putBoolean("asked",true).apply();
+   Updates.permission(this);
+  }
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
   getWindow().setStatusBarColor(0xff103437);getWindow().setNavigationBarColor(0xff103437);
   web=new WebView(this);setContentView(web);
@@ -203,8 +224,8 @@ public class Home extends Activity{
     if(camera!=null||!"https".equals(req.getOrigin().getScheme())||!"box.invalid".equals(req.getOrigin().getHost())){req.deny();return;}
     for(String s:req.getResources())if(!PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(s)&&!PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(s)){req.deny();return;}
     camera=req;
-    if(checkSelfPermission("android.permission.CAMERA")!=0||checkSelfPermission("android.permission.RECORD_AUDIO")!=0)
-     requestPermissions(new String[]{"android.permission.CAMERA","android.permission.RECORD_AUDIO"},2);
+    String[] missing=missingMedia(req);
+    if(missing.length!=0)requestPermissions(missing,2);
     else allowCamera();
    }
    public void onPermissionRequestCanceled(PermissionRequest r){if(camera==r)camera=null;}

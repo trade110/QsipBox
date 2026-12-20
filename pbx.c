@@ -296,6 +296,21 @@ void pb_stop(void){
  memset(users,0,sizeof users);active=0;localAcc=-1;last=0;
 }
 #define OK(x) do{int e=(x);if(e){pb_stop();return e;}}while(0)
+/* Preference order: A = PCMA, U = PCMU, G = G722, O = Opus. */
+static char codec_order[5]="AUGO";
+int pb_codecs(const char *order){
+ if(active||!order||!*order||strlen(order)>4)return -1;
+ for(const char *p=order;*p;p++)
+  if(!strchr("AUGO",*p)||strchr(p+1,*p))return -1;
+ strcpy(codec_order,order);
+ return 0;
+}
+static int codec_priority(pj_str_t *id){
+ char symbol=!pj_strnicmp2(id,"PCMA/",5)?'A':!pj_strnicmp2(id,"PCMU/",5)?'U':!pj_strnicmp2(id,"G722/",5)?'G':!pj_strnicmp2(id,"opus/",5)?'O':0;
+ const char *at=symbol?strchr(codec_order,symbol):NULL;
+ return at?240-20*(at-codec_order):0;
+}
+
 int pb_start(const char *ip,int bits,const char *k1,const char *k2,const char *host,const char *addr,int port,const char *number,const char *authname,const char *pass,int inbound,int outgoing){
  struct in_addr tmp;
  if(active||inet_pton(AF_INET,ip,&tmp)!=1||bits>32||bits<0||strlen(k1)>64||strlen(k2)>64||
@@ -322,12 +337,14 @@ int pb_start(const char *ip,int bits,const char *k1,const char *k2,const char *h
  pjsua_transport_config tc;pjsua_transport_config_default(&tc);tc.port=bits?5098:0;tc.bound_addr=S(ip);
  OK(pjsua_transport_create(PJSIP_TRANSPORT_UDP,&tc,&transport));
  OK(pjsua_start());OK(pjsua_set_null_snd_dev());
- pjsua_codec_info list[64];unsigned n=64;OK(pjsua_enum_codecs(list,&n));
+ pjsua_codec_info list[64];unsigned n=64,enabled_count=0;OK(pjsua_enum_codecs(list,&n));
  for(unsigned i=0;i<n;i++){
    pj_str_t *id=&list[i].codec_id;
-   int rank=!pj_strnicmp2(id,"PCMA/",5)?240:!pj_strnicmp2(id,"PCMU/",5)?220:!pj_strnicmp2(id,"G722/",5)?180:!pj_strnicmp2(id,"opus/",5)?160:0;
+   int rank=codec_priority(id);
+   if(rank)enabled_count++;
    OK(pjsua_codec_set_priority(id,rank));
  }
+ if(!enabled_count){pb_stop();return -26;}
  pjsua_acc_config a;pjsua_acc_config_default(&a);
  char idbuf[320];
  snprintf(idbuf,sizeof idbuf,"sip:%s@%s",handset,ip);

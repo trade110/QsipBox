@@ -28,6 +28,13 @@ function advanced(){
  addText(w,ui[19])
  const addr=document.createElement('input');addr.dir='ltr';addr.placeholder=Box.directAddress?.()||ui[22];addr.value=cfg.addr||'';addr.maxLength=120
  addText(w,ui[2],'label').append(addr)
+ const auto=Box.directAddress?.()||'', v4=Box.directIPv4?.()||''
+ const fa=document.documentElement.lang.startsWith('fa')
+ if(auto){
+  w.append(btn((fa?'انتخاب خودکار':'Auto')+' · '+auto,()=>{addr.value=''},'advanced'))
+  if(v4&&v4!==auto)w.append(btn('IPv4 · '+v4,()=>{addr.value=v4},'advanced'))
+  if(auto.includes(':'))addText(w,fa?'اتصال به این آدرس به IPv6 در گوشی دوم نیاز دارد. دسترسی ورودی هنوز آزمایش نشده است.':'IPv6 needs a compatible network on the other phone. Inbound access is untested.')
+ }else addText(w,fa?'آدرس عمومی پیدا نشد. برای دو اینترنت جدا، آدرس قابل دسترس مرکز روی یک شبکه خصوصی مشترک هم قابل استفاده است.':'No public address detected. A reachable address on a shared private network can also be used.')
  function choice(label,v){
   let s=document.createElement('select')
   for(let i of [1,2,5,10,15,30,60])s.add(new Option(i,i))

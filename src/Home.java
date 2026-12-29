@@ -114,7 +114,9 @@ public class Home extends Activity{
    }catch(Exception ex){return false;}
   }
 
-  @JavascriptInterface public String directAddress(){
+  @JavascriptInterface public String directAddress(){return directAddressFor(false);}
+  @JavascriptInterface public String directIPv4(){return directAddressFor(true);}
+  private String directAddressFor(boolean ipv4){
    try{
     android.net.ConnectivityManager cm=getSystemService(android.net.ConnectivityManager.class);
     String fallback="";
@@ -122,7 +124,7 @@ public class Home extends Activity{
      java.net.InetAddress a=link.getAddress();
      if(a.isLinkLocalAddress()||a.isLoopbackAddress()||a.isAnyLocalAddress())continue;
      byte[] bytes=a.getAddress();
-     if(bytes.length==16){if((bytes[0]&224)==32)return a.getHostAddress().split("%")[0];continue;}
+     if(bytes.length==16){if(!ipv4&&(bytes[0]&224)==32)return a.getHostAddress().split("%")[0];continue;}
      if(!a.isSiteLocalAddress()&&!(bytes[0]==100&&(bytes[1]&192)==64))fallback=a.getHostAddress();
     }
     return fallback;

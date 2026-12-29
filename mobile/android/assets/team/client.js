@@ -75,6 +75,10 @@ zh:'无法通过 TCP 5100 联系主机|安全连接失败|请请求新的邀请|
 function updateMembers(r){
  const i=['network','tls','ticket','ended','local'].indexOf(r.issue)
  if(i>=0)r.issue=reasons[i]
+ else if(['timeout','route','connect','dns'].includes(r.issue)){
+  const fa={timeout:'پاسخی از مرکز روی TCP 5100 نرسید. آدرس فعلی Box و دسترسی ورودی شبکه را بررسی کنید.',route:'گوشی به آدرس مرکز مسیر ندارد. سازگاری IPv4 و IPv6 دو شبکه را بررسی کنید.',connect:'اتصال TCP برقرار نشد. روشن بودن مرکز مستقیم و آدرس دعوت را بررسی کنید.',dns:'نام یا آدرس مرکز پیدا نشد. آدرس دعوت را بررسی کنید.'}
+  r.issue=document.documentElement.lang.startsWith('fa')?fa[r.issue]:reasons[0]+' ('+r.issue+')'
+ }
 }
 let page='chat',c={},state={}
 function go(){page='chat'}

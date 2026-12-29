@@ -78,6 +78,23 @@ final class TeamRoom {
   if(body.length()>18990||body.isEmpty())return;
   {Link l=links.get("200");if(l!=null)l.send(to+body);}
  }
+ // Only retry TCP on direct invitations, before TLS and ticket redemption.
+ Socket dial(InetAddress[] routes, Socket first) throws IOException {
+  Socket candidate=first;
+  if(routes.length==0)throw new UnknownHostException();
+  for(int i=0;;i++){
+   connecting=candidate;
+   try{
+    if(stopped)throw new SocketException("cancelled");
+    candidate.connect(new InetSocketAddress(routes[i],PORT),routes.length==1?7000:3500);
+    return candidate;
+   }catch(IOException ex){
+    close(candidate);
+    if(stopped || i+1>=routes.length || i>=3)throw ex;
+    candidate=new Socket();
+   }
+  }
+ }
  void join(String ip,String secret,String expected,Socket raw){
   connecting=raw;String failure="network";
   try{
@@ -91,14 +108,20 @@ final class TeamRoom {
      throw new CertificateException("pin");
     }
    }},null);
-   raw.connect(new InetSocketAddress(ip,PORT),7000);
+   // Numeric local invitations keep the Network-bound socket.
+   InetAddress[] routes=InetAddress.getAllByName(ip);
+   try{raw=dial(routes,raw);}
+   catch(SocketTimeoutException timeout){failure="timeout";throw timeout;}
+   catch(NoRouteToHostException unreachable){failure="route";throw unreachable;}
+   catch(ConnectException refused){failure="connect";throw refused;}
    raw.setTcpNoDelay(true);failure="tls";
    SSLSocket s=(SSLSocket)ctx.getSocketFactory().createSocket(raw,ip,PORT,true);
    Link l=new Link(s);
    if(!fingerprint((X509Certificate)s.getSession().getPeerCertificates()[0]).equals(expected))return;
    failure="ticket";l.out.writeUTF(me+secret);l.out.flush();
    links.put("200",l);l.start();l.read("200");
-  }catch(Exception ignored){}finally{
+  }catch(UnknownHostException dns){failure="dns";}
+  catch(Exception ignored){}finally{
    if(!stopped)issue=online.isEmpty()?failure:"ended";
    close(raw);online="";links.clear();
   }
